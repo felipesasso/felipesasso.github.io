@@ -35,6 +35,7 @@
 
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     const placesIn = (code) => places.filter((p) => p.country === code);
+    const visitedIn = (continent) => continent.countries.filter((c) => placesIn(c.id).length);
     const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
     function mapsUrl(place, countryName) {
@@ -69,27 +70,25 @@
     /* ── Continentes ────────────────────────────────────────────────────── */
     function renderHome() {
         setCrumbs(null);
-        const cards = continents.map((continent) => {
-            const visited = continent.countries.filter((c) => placesIn(c.id).length);
-            const total = visited.reduce((n, c) => n + placesIn(c.id).length, 0);
-            const summary = visited.length
-                ? `${plural(visited.length, 'país visitado', 'países visitados')} · ${plural(total, 'lugar', 'lugares')}`
-                : 'Nenhum país adicionado';
-            return el(
-                'a',
-                { class: 'pl-card pl-continent', href: `#${continent.id}` },
-                el(
-                    'svg:svg',
-                    { viewBox: '0 0 1000 700', 'aria-hidden': 'true' },
-                    el('svg:path', {
-                        d: continent.silhouette,
-                        fill: visited.length ? VISITED : UNVISITED,
-                    })
-                ),
-                el('strong', null, continent.name),
-                el('span', { class: 'pl-muted' }, summary)
-            );
-        });
+        // só aparecem os continentes que têm algum lugar cadastrado
+        const cards = continents
+            .filter((c) => visitedIn(c).length)
+            .map((continent) => {
+                const visited = visitedIn(continent);
+                const total = visited.reduce((n, c) => n + placesIn(c.id).length, 0);
+                const summary = `${plural(visited.length, 'país visitado', 'países visitados')} · ${plural(total, 'lugar', 'lugares')}`;
+                return el(
+                    'a',
+                    { class: 'pl-card pl-continent', href: `#${continent.id}` },
+                    el(
+                        'svg:svg',
+                        { viewBox: '0 0 1000 700', 'aria-hidden': 'true' },
+                        el('svg:path', { d: continent.silhouette, fill: VISITED })
+                    ),
+                    el('strong', null, continent.name),
+                    el('span', { class: 'pl-muted' }, summary)
+                );
+            });
         view.replaceChildren(
             el(
                 'p',
@@ -140,27 +139,25 @@
             );
         });
 
-        const visited = continent.countries.filter((c) => placesIn(c.id).length);
+        const visited = visitedIn(continent);
         const legend = el(
             'div',
             { class: 'pl-legend' },
             el('span', null, el('i', { style: `background:${VISITED}` }), 'Visitado'),
             el('span', null, el('i', { style: `background:${UNVISITED}` }), 'Ainda não')
         );
-        const list = visited.length
-            ? el(
-                  'div',
-                  { class: 'pl-chips' },
-                  ...visited.map((c) =>
-                      el(
-                          'a',
-                          { class: 'pf-chip', href: `#${continent.id}/${c.id}` },
-                          el('strong', null, c.name),
-                          plural(placesIn(c.id).length, 'lugar', 'lugares')
-                      )
-                  )
-              )
-            : el('p', { class: 'pl-intro' }, 'Nenhum país adicionado neste continente.');
+        const list = el(
+            'div',
+            { class: 'pl-chips' },
+            ...visited.map((c) =>
+                el(
+                    'a',
+                    { class: 'pf-chip', href: `#${continent.id}/${c.id}` },
+                    el('strong', null, c.name),
+                    plural(placesIn(c.id).length, 'lugar', 'lugares')
+                )
+            )
+        );
 
         view.replaceChildren(el('h2', null, continent.name), map, legend, list);
     }
@@ -421,7 +418,7 @@
         cleanup = () => {};
         if (dialog.open) dialog.close();
 
-        if (!continent) return renderHome();
+        if (!continent || !visitedIn(continent).length) return renderHome();
         const country = continent.countries.find((c) => c.id === code);
         if (!country || !placesIn(country.id).length) return renderContinent(continent);
 

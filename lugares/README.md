@@ -1,6 +1,7 @@
 # Lugares
 
-Página `/lugares/`: continentes, mapa do continente e mapa de cada país visitado.
+Página `/lugares/`: continentes, mapa do continente e mapa de cada país visitado. Só aparecem os
+continentes que têm algum lugar em `places.json`.
 
 ## Adicionar um lugar
 
