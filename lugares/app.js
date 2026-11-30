@@ -1,5 +1,5 @@
 /* Página /lugares: continentes → mapa do continente → mapa do país com pins.
-   Rotas: #  |  #eu  |  #eu/ENG                                              */
+   Rotas: #  |  #eu  |  #eu/ENG  |  #af/ZAF/cidade-do-cabo (aba de uma viagem) */
 (function () {
     'use strict';
 
@@ -9,6 +9,16 @@
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
     const VISITED = '#2a6fd6';
     const UNVISITED = '#cfc9bc';
+    // uma cor por dia da road trip
+    const DAY_COLORS = [
+        '#d55e00',
+        '#009e73',
+        '#cc79a7',
+        '#e69f00',
+        '#7b3fb5',
+        '#222222',
+        '#56b4e9',
+    ];
 
     const view = document.getElementById('view');
     const crumbs = document.getElementById('crumbs');
@@ -16,6 +26,8 @@
 
     let continents = [];
     let places = [];
+    let routes = [];
+    let routeLines = {};
     const countryMaps = new Map();
     let renderId = 0;
     let cleanup = () => {};
@@ -37,6 +49,13 @@
     const placesIn = (code) => places.filter((p) => p.country === code);
     const visitedIn = (continent) => continent.countries.filter((c) => placesIn(c.id).length);
     const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+    const slugify = (text) =>
+        text
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
 
     function mapsUrl(place, countryName) {
         if (place.mapsUrl && place.mapsUrl.startsWith('https://')) return place.mapsUrl;
@@ -189,16 +208,205 @@
         );
     }
 
+    /* ── Road trips ─────────────────────────────────────────────────────── */
+    // junta cada parada de routes.json ao lugar ou ao ponto de passagem correspondente
+    function tripsOf(code, current, mine, wrapLon) {
+        return routes
+            .filter((route) => route.country === code && (!current || route.trip === current))
+            .map((route) => {
+                const find = (name) => {
+                    const place = mine.find((p) => p.name === name);
+                    if (place)
+                        return {
+                            name,
+                            place,
+                            lat: place.lat,
+                            lon: place.lon,
+                            latlng: place.latlng,
+                        };
+                    const point = (route.points || {})[name];
+                    if (point) {
+                        const [lat, lon] = point;
+                        return { name, lat, lon, latlng: L.latLng(lat, wrapLon(lon)) };
+                    }
+                    console.warn(`Parada desconhecida em routes.json: ${name}`);
+                    return null;
+                };
+                const days = route.days.map((names, i) => {
+                    const stops = names.map(find).filter(Boolean);
+                    const query = stops
+                        .map((s) => `${s.lon.toFixed(6)},${s.lat.toFixed(6)}`)
+                        .join(';');
+                    // o traçado só vale se foi calculado para as paradas atuais
+                    const saved = (routeLines[route.id] || [])[i];
+                    const byRoad = saved && saved.query === query;
+                    const line = byRoad
+                        ? saved.line.map(([lat, lon]) => L.latLng(lat, wrapLon(lon)))
+                        : stops.map((s) => s.latlng);
+                    return { stops, line, byRoad, color: DAY_COLORS[i % DAY_COLORS.length] };
+                });
+                return { name: route.name, days };
+            });
+    }
+
+    function drawTrip(map, trip) {
+        const options = { pane: 'route', lineCap: 'round', lineJoin: 'round' };
+        trip.days.forEach((day) => {
+            const dashArray = day.byRoad ? null : '2 9';
+            day.casing = L.polyline(day.line, {
+                ...options,
+                color: '#fff',
+                weight: 7,
+                interactive: false,
+            }).addTo(map);
+            day.path = L.polyline(day.line, { ...options, color: day.color, weight: 4, dashArray })
+                .bindTooltip(el('span', null, `Dia ${trip.days.indexOf(day) + 1}`), {
+                    className: 'pl-tip',
+                    sticky: true,
+                    direction: 'top',
+                })
+                .addTo(map);
+        });
+        // aeroporto e outros pontos de passagem não têm pin; aparecem como um ponto pequeno
+        const points = new Map(
+            trip.days.flatMap((d) => d.stops.filter((s) => !s.place).map((s) => [s.name, s]))
+        );
+        points.forEach((stop) => {
+            L.circleMarker(stop.latlng, {
+                pane: 'route',
+                radius: 6,
+                color: '#222',
+                weight: 2,
+                fillColor: '#fff',
+                fillOpacity: 1,
+            })
+                .bindTooltip(el('span', null, stop.name), { className: 'pl-tip', direction: 'top' })
+                .addTo(map);
+        });
+    }
+
+    function tripSection(map, trip, countryName, padding) {
+        const dayButtons = [];
+        const rows = [];
+        // selected: índice do dia, ou null para a viagem inteira
+        function select(selected) {
+            trip.days.forEach((day, i) => {
+                const on = selected === null || selected === i;
+                day.path.setStyle({ opacity: on ? 1 : 0.15 });
+                day.casing.setStyle({ opacity: on ? 1 : 0 });
+                if (selected === i) {
+                    day.casing.bringToFront();
+                    day.path.bringToFront();
+                }
+                rows[i].hidden = !on;
+            });
+            dayButtons.forEach((b) => {
+                b.node.setAttribute('aria-pressed', String(b.value === selected));
+            });
+            const shown = selected === null ? trip.days : [trip.days[selected]];
+            // folga maior à direita, onde ficam os botões de zoom
+            map.fitBounds(L.latLngBounds(shown.flatMap((d) => d.line)), {
+                paddingTopLeft: padding,
+                paddingBottomRight: padding.add([32, 8]),
+                animate: false,
+            });
+        }
+        const dayButton = (value, label, color) => {
+            const node = el(
+                'button',
+                {
+                    type: 'button',
+                    class: 'pf-chip pl-day',
+                    'aria-pressed': 'false',
+                    onclick: () => select(value),
+                },
+                color ? el('i', { style: `background:${color}` }) : null,
+                label
+            );
+            dayButtons.push({ node, value });
+            return node;
+        };
+        const stopNode = (stop) =>
+            stop.place
+                ? el(
+                      'button',
+                      {
+                          type: 'button',
+                          class: 'pl-stop',
+                          onclick: () => {
+                              map.setView(stop.latlng, 16, { animate: false });
+                              openPlace(stop.place, countryName);
+                          },
+                      },
+                      stop.name
+                  )
+                : el('span', null, stop.name);
+        trip.days.forEach((day, i) => {
+            rows.push(
+                el(
+                    'div',
+                    { class: 'pl-leg', style: `border-color:${day.color}` },
+                    el('h4', null, `Dia ${i + 1}`),
+                    el('ol', null, ...day.stops.map((s) => el('li', null, stopNode(s))))
+                )
+            );
+        });
+        const byRoad = trip.days.filter((d) => d.byRoad).length;
+        let note = 'Linhas tracejadas ligam as paradas em linha reta; não são o caminho real.';
+        if (byRoad === trip.days.length)
+            note =
+                'Traçado calculado pelas estradas a partir das paradas (OSRM, dados do OpenStreetMap). Pode diferir do caminho percorrido.';
+        else if (byRoad)
+            note =
+                'Linhas contínuas são calculadas pelas estradas (OSRM, dados do OpenStreetMap) e podem diferir do caminho percorrido. Linhas tracejadas ligam as paradas em linha reta.';
+        return el(
+            'section',
+            { class: 'pl-trip', 'aria-label': trip.name },
+            el('h3', null, trip.name),
+            el(
+                'div',
+                { class: 'pl-chips' },
+                dayButton(null, 'Viagem inteira'),
+                ...trip.days.map((day, i) => dayButton(i, `Dia ${i + 1}`, day.color))
+            ),
+            ...rows,
+            el('p', { class: 'pl-muted' }, note)
+        );
+    }
+
     /* Mapa com ruas (Leaflet + OpenStreetMap). De longe, o que está fora do país fica
        encoberto; ao aproximar, a máscara sai, porque o contorno é simplificado. */
-    function renderCountry(continent, geo) {
+    function renderCountry(continent, geo, slug) {
         setCrumbs(continent, geo.name);
         // mantém as longitudes contínuas em países que cruzam o meridiano 180
         const wrapLon = (lon) => ((lon - geo.lon0 + 540) % 360) - 180 + geo.lon0;
-        const mine = placesIn(geo.id).map((p) => ({
+        const all = placesIn(geo.id).map((p) => ({
             ...p,
             latlng: L.latLng(p.lat, wrapLon(p.lon)),
         }));
+        // só há abas quando o país tem mais de uma viagem
+        const tripName = (p) => p.trip || 'Outros lugares';
+        const groups = [...new Set(all.map(tripName))];
+        const current =
+            groups.length > 1 ? groups.find((g) => slugify(g) === slug) || groups[0] : null;
+        const mine = current ? all.filter((p) => tripName(p) === current) : all;
+        const tabs = current
+            ? el(
+                  'nav',
+                  { class: 'pl-chips', 'aria-label': 'Viagens' },
+                  ...groups.map((g) =>
+                      el(
+                          'a',
+                          {
+                              class: 'pf-chip pl-tab',
+                              href: `#${continent.id}/${geo.id}/${slugify(g)}`,
+                              'aria-current': g === current ? 'page' : null,
+                          },
+                          `${g} · ${all.filter((p) => tripName(p) === g).length}`
+                      )
+                  )
+              )
+            : null;
 
         const canvas = el('div', {
             class: 'pl-leaflet',
@@ -241,14 +449,17 @@
             return [region ? el('h3', null, `${region} · ${local.length}`) : null, ...sections];
         });
 
+        const trips = tripsOf(geo.id, current, mine, wrapLon);
+        const tripSlot = el('div', { class: 'pl-trips' });
+
         view.replaceChildren(
-            el('h2', null, geo.name),
-            frame,
+            ...[el('h2', null, geo.name), tabs, frame].filter(Boolean),
             el(
                 'p',
                 { class: 'pl-muted' },
                 'Use a roda do mouse, o gesto de pinça ou os botões para aproximar. Arraste para mover. Um círculo com número reúne lugares próximos.'
             ),
+            tripSlot,
             el('p', null, plural(mine.length, 'lugar favorito', 'lugares favoritos')),
             ...list.filter(Boolean)
         );
@@ -263,9 +474,27 @@
         L.tileLayer(TILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(map);
 
         const bounds = L.latLngBounds(geo.bounds);
-        mine.forEach((p) => bounds.extend(p.latlng));
+        all.forEach((p) => bounds.extend(p.latlng));
+        // acima da máscara do país e abaixo dos pins
+        map.createPane('route').style.zIndex = 450;
         const padding = L.point(24, 24);
-        const showAll = () => map.fitBounds(bounds, { padding, animate: false });
+        // numa aba, a visão inicial enquadra a viagem; dá para afastar até o país inteiro
+        const focus = current
+            ? L.latLngBounds([
+                  ...mine.map((p) => p.latlng),
+                  ...trips.flatMap((t) => t.days.flatMap((d) => d.line)),
+              ])
+            : null;
+        const showAll = () =>
+            focus
+                ? map.fitBounds(focus, {
+                      paddingTopLeft: [32, 56],
+                      paddingBottomRight: [72, 32],
+                      maxZoom: 14,
+                      animate: false,
+                  })
+                : map.fitBounds(bounds, { padding, animate: false });
+        const resetLabel = current ? 'Ver todos os lugares da viagem' : 'Ver o país inteiro';
         let homeZoom = 0;
         function setHome() {
             // medindo quase zero (elemento oculto), o cálculo levaria o mapa ao zoom máximo
@@ -340,6 +569,27 @@
             return { marker, items };
         }
 
+        // centro do desenho na tela: o pin fica acima do ponto, o círculo fica sobre ele
+        function iconCenter(items, zoom) {
+            const area = L.latLngBounds(items.map((p) => p.latlng));
+            const point = map.project(area.getCenter(), zoom);
+            return items.length > 1 ? point : point.subtract([0, 25]);
+        }
+
+        // junta marcadores que ficariam um por cima do outro e atrapalhariam o clique
+        function mergeOverlapping(groups, zoom) {
+            for (let i = 0; i < groups.length; i += 1) {
+                const center = iconCenter(groups[i].items, zoom);
+                const j = groups.findIndex(
+                    (g, k) => k !== i && iconCenter(g.items, zoom).distanceTo(center) < 32
+                );
+                if (j < 0) continue;
+                groups[i].items.push(...groups[j].items);
+                groups.splice(j, 1);
+                i = -1;
+            }
+        }
+
         function drawPins() {
             const zoom = map.getZoom();
             const groups = [];
@@ -350,6 +600,7 @@
                 if (group) group.items.push(place);
                 else groups.push({ point, items: [place] });
             });
+            if (zoom < map.getMaxZoom()) mergeOverlapping(groups, zoom);
             const key = groups.map((g) => g.items.map((p) => mine.indexOf(p)).join('-')).join('|');
             if (key === pinsKey) return;
             pinsKey = key;
@@ -367,8 +618,8 @@
                 {
                     type: 'button',
                     class: 'pl-reset',
-                    title: 'Ver o país inteiro',
-                    'aria-label': 'Ver o país inteiro',
+                    title: resetLabel,
+                    'aria-label': resetLabel,
                     onclick: showAll,
                 },
                 '⤢'
@@ -406,13 +657,22 @@
         });
         syncOutline();
         drawPins();
+        trips.forEach((trip) => {
+            drawTrip(map, trip);
+            tripSlot.append(tripSection(map, trip, geo.name, padding.multiplyBy(1.5)));
+        });
+        if (trips.length) {
+            map.attributionControl.addAttribution(
+                '<a href="https://www.openstreetmap.org/fixthemap">Corrigir o mapa</a>'
+            );
+        }
         cleanup = () => map.remove();
     }
 
     /* ── Rotas ──────────────────────────────────────────────────────────── */
     async function render() {
         const id = ++renderId;
-        const [continentId, code] = location.hash.slice(1).split('/');
+        const [continentId, code, slug] = location.hash.slice(1).split('/');
         const continent = continents.find((c) => c.id === continentId);
         cleanup();
         cleanup = () => {};
@@ -433,7 +693,7 @@
             );
             return;
         }
-        if (id === renderId) renderCountry(continent, countryMaps.get(code));
+        if (id === renderId) renderCountry(continent, countryMaps.get(code), slug);
     }
 
     document.getElementById('dialog-close').addEventListener('click', () => dialog.close());
@@ -441,10 +701,17 @@
         if (e.target === dialog) dialog.close();
     });
 
-    Promise.all([getJson('maps/continents.json'), getJson('places.json')])
-        .then(([maps, list]) => {
+    Promise.all([
+        getJson('maps/continents.json'),
+        getJson('places.json'),
+        getJson('routes.json'),
+        getJson('route-lines.json'),
+    ])
+        .then(([maps, list, trips, lines]) => {
             continents = maps.continents;
             places = list;
+            routes = trips;
+            routeLines = lines;
             const known = new Set(continents.flatMap((c) => c.countries.map((k) => k.id)));
             places
                 .filter((p) => !known.has(p.country))
