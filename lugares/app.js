@@ -4,8 +4,9 @@
     'use strict';
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
-    const ZMAX = 40;
-    const HOME_VIEW = { z: 1, cx: 500, cy: 350 };
+    const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const ATTRIBUTION =
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
     const VISITED = '#2a6fd6';
     const UNVISITED = '#cfc9bc';
 
@@ -35,32 +36,6 @@
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     const placesIn = (code) => places.filter((p) => p.country === code);
     const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-
-    function clampView(v) {
-        const z = clamp(v.z, 1, ZMAX);
-        return {
-            z,
-            cx: clamp(v.cx, 500 / z, 1000 - 500 / z),
-            cy: clamp(v.cy, 350 / z, 700 - 350 / z),
-        };
-    }
-
-    /* A mesma projeção usada em build_maps.py */
-    function project(pr, lon, lat) {
-        const r = Math.PI / 180;
-        const l = (lon - pr.lon0) * r;
-        const f = lat * r;
-        const f0 = pr.lat0 * r;
-        const k = Math.sqrt(
-            2 / (1 + Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(l))
-        );
-        return {
-            x: pr.tx + pr.s * k * Math.cos(f) * Math.sin(l),
-            y:
-                pr.ty -
-                pr.s * k * (Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(l)),
-        };
-    }
 
     function mapsUrl(place, countryName) {
         if (place.mapsUrl && place.mapsUrl.startsWith('https://')) return place.mapsUrl;
@@ -216,190 +191,25 @@
         );
     }
 
+    /* Mapa com ruas (Leaflet + OpenStreetMap). De longe, o que está fora do país fica
+       encoberto; ao aproximar, a máscara sai, porque o contorno é simplificado. */
     function renderCountry(continent, geo) {
         setCrumbs(continent, geo.name);
-        const mine = placesIn(geo.id).map((p) => ({ ...p, ...project(geo.proj, p.lon, p.lat) }));
-        let state = { ...HOME_VIEW };
-        let pins = [];
-        let pinsKey = '';
+        // mantém as longitudes contínuas em países que cruzam o meridiano 180
+        const wrapLon = (lon) => ((lon - geo.lon0 + 540) % 360) - 180 + geo.lon0;
+        const mine = placesIn(geo.id).map((p) => ({
+            ...p,
+            latlng: L.latLng(p.lat, wrapLon(p.lon)),
+        }));
 
-        const svg = el(
-            'svg:svg',
-            { role: 'img', 'aria-label': `Mapa: ${geo.name}` },
-            el('svg:path', { class: 'pl-neighbours', d: geo.context }),
-            el('svg:path', { class: 'pl-land', d: geo.land }),
-            el('svg:path', { class: 'pl-water', d: geo.lakes }),
-            el('svg:path', { class: 'pl-borders', d: geo.inner })
-        );
-        const layer = el('div', { class: 'pl-pins' });
-        const tooltip = el('div', { class: 'pl-tooltip', hidden: '' });
-        const control = (label, text, action) =>
-            el('button', { type: 'button', 'aria-label': label, onclick: action }, text);
-        const controls = el(
-            'div',
-            { class: 'pl-controls' },
-            control('Aproximar', '+', () => zoomAt(1.8, 0.5, 0.5)),
-            control('Afastar', '−', () => zoomAt(1 / 1.8, 0.5, 0.5)),
-            control('Ver o país inteiro', '⤢', () => setView(HOME_VIEW))
-        );
-        const map = el('div', { class: 'pl-map pl-zoomable' }, svg, layer, tooltip, controls);
-
-        const frame = () => ({
-            x: state.cx - 500 / state.z,
-            y: state.cy - 350 / state.z,
-            w: 1000 / state.z,
-            h: 700 / state.z,
+        const canvas = el('div', {
+            class: 'pl-leaflet',
+            role: 'region',
+            'aria-label': `Mapa: ${geo.name}`,
         });
-        const fraction = (point) => {
-            const f = frame();
-            return { x: (point.x - f.x) / f.w, y: (point.y - f.y) / f.h };
-        };
-
-        function showTooltip(point, text, height) {
-            const at = fraction(point);
-            tooltip.textContent = text;
-            tooltip.hidden = false;
-            const half = tooltip.offsetWidth / 2;
-            const left = clamp(at.x * map.clientWidth, half + 4, map.clientWidth - half - 4);
-            const below = at.y * map.clientHeight < height + 40;
-            tooltip.style.left = `${left}px`;
-            tooltip.style.top = `${at.y * 100}%`;
-            tooltip.style.transform = below
-                ? 'translate(-50%, 12px)'
-                : `translate(-50%, calc(-100% - ${height + 6}px))`;
-        }
-        const hideTooltip = () => {
-            tooltip.hidden = true;
-        };
-
-        /* Pins muito próximos na tela viram um círculo com a quantidade. */
-        function groupPlaces() {
-            const width = map.clientWidth || 800;
-            const near = state.z >= ZMAX - 0.01 ? 0 : (32 * (1000 / width)) / state.z;
-            const groups = [];
-            mine.forEach((place, index) => {
-                const group = groups.find((g) => Math.hypot(g.x - place.x, g.y - place.y) < near);
-                if (!group) {
-                    groups.push({ x: place.x, y: place.y, items: [place], ids: [index] });
-                    return;
-                }
-                group.items.push(place);
-                group.ids.push(index);
-                group.x = group.items.reduce((a, p) => a + p.x, 0) / group.items.length;
-                group.y = group.items.reduce((a, p) => a + p.y, 0) / group.items.length;
-            });
-            return groups;
-        }
-
-        function createPin(group) {
-            const single = group.items.length === 1;
-            const names = group.items.map((p) => p.name).join(', ');
-            const button = el(
-                'button',
-                {
-                    type: 'button',
-                    class: single ? 'pl-pin' : 'pl-pin is-group',
-                    'aria-label': single ? names : `${group.items.length} lugares: ${names}`,
-                    onclick: () => {
-                        hideTooltip();
-                        if (single) openPlace(group.items[0], geo.name);
-                        else setView({ z: state.z * 3, cx: group.x, cy: group.y });
-                    },
-                    onpointerenter: () => showTooltip(group, names, single ? 40 : 18),
-                    onfocus: () => showTooltip(group, names, single ? 40 : 18),
-                    onpointerleave: hideTooltip,
-                    onblur: hideTooltip,
-                },
-                single ? pinIcon() : el('span', null, String(group.items.length))
-            );
-            return { button, group };
-        }
-
-        function draw() {
-            const f = frame();
-            svg.setAttribute('viewBox', `${f.x} ${f.y} ${f.w} ${f.h}`);
-            const groups = groupPlaces();
-            const key = groups.map((g) => g.ids.join('-')).join('|');
-            if (key !== pinsKey) {
-                pinsKey = key;
-                pins = groups.map(createPin);
-                layer.replaceChildren(...pins.map((p) => p.button));
-            }
-            pins.forEach(({ button, group }) => {
-                const at = fraction(group);
-                button.hidden = at.x < 0 || at.x > 1 || at.y < 0 || at.y > 1;
-                button.style.left = `${at.x * 100}%`;
-                button.style.top = `${at.y * 100}%`;
-            });
-            // sem zoom, o toque vertical continua rolando a página
-            map.style.touchAction = state.z > 1 ? 'none' : 'pan-y';
-        }
-
-        function setView(next) {
-            state = clampView(next);
-            hideTooltip();
-            draw();
-        }
-
-        function zoomAt(factor, fx, fy) {
-            const z = clamp(state.z * factor, 1, ZMAX);
-            const wx = state.cx - 500 / state.z + (fx * 1000) / state.z;
-            const wy = state.cy - 350 / state.z + (fy * 700) / state.z;
-            setView({ z, cx: wx - (fx * 1000) / z + 500 / z, cy: wy - (fy * 700) / z + 350 / z });
-        }
-
-        map.addEventListener(
-            'wheel',
-            (e) => {
-                const factor = Math.exp(-e.deltaY * 0.0018);
-                // no limite do zoom, a roda volta a rolar a página
-                if (clamp(state.z * factor, 1, ZMAX) === state.z) return;
-                e.preventDefault();
-                const box = map.getBoundingClientRect();
-                zoomAt(
-                    factor,
-                    (e.clientX - box.left) / box.width,
-                    (e.clientY - box.top) / box.height
-                );
-            },
-            { passive: false }
-        );
-
-        const pointers = new Map();
-        map.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('button')) return;
-            map.setPointerCapture(e.pointerId);
-            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        });
-        map.addEventListener('pointermove', (e) => {
-            const previous = pointers.get(e.pointerId);
-            if (!previous) return;
-            const next = { x: e.clientX, y: e.clientY };
-            const other = [...pointers].find(([id]) => id !== e.pointerId);
-            pointers.set(e.pointerId, next);
-            const box = map.getBoundingClientRect();
-            if (other) {
-                const o = other[1];
-                const before = Math.hypot(previous.x - o.x, previous.y - o.y);
-                const after = Math.hypot(next.x - o.x, next.y - o.y);
-                if (before > 0) {
-                    zoomAt(
-                        after / before,
-                        ((next.x + o.x) / 2 - box.left) / box.width,
-                        ((next.y + o.y) / 2 - box.top) / box.height
-                    );
-                }
-                return;
-            }
-            setView({
-                z: state.z,
-                cx: state.cx - ((next.x - previous.x) / box.width) * (1000 / state.z),
-                cy: state.cy - ((next.y - previous.y) / box.height) * (700 / state.z),
-            });
-        });
-        const release = (e) => pointers.delete(e.pointerId);
-        map.addEventListener('pointerup', release);
-        map.addEventListener('pointercancel', release);
+        const frame = el('div', { class: 'pl-map pl-country-map' }, canvas);
+        let markers = [];
+        const markerOf = (place) => markers.find((m) => m.items.includes(place))?.marker;
 
         const list = mine.map((place) =>
             el(
@@ -408,11 +218,11 @@
                     type: 'button',
                     class: 'pl-card pl-place',
                     onclick: () => {
-                        setView({ z: 10, cx: place.x, cy: place.y });
+                        map.setView(place.latlng, 16, { animate: false });
                         openPlace(place, geo.name);
                     },
-                    onpointerenter: () => showTooltip(place, place.name, 40),
-                    onpointerleave: hideTooltip,
+                    onpointerenter: () => markerOf(place)?.openTooltip(),
+                    onpointerleave: () => markerOf(place)?.closeTooltip(),
                 },
                 el('strong', null, place.name),
                 el(
@@ -425,7 +235,7 @@
 
         view.replaceChildren(
             el('h2', null, geo.name),
-            map,
+            frame,
             el(
                 'p',
                 { class: 'pl-muted' },
@@ -435,10 +245,153 @@
             el('div', { class: 'pl-places' }, ...list)
         );
 
-        const observer = new ResizeObserver(draw);
-        observer.observe(map);
-        cleanup = () => observer.disconnect();
-        draw();
+        // o Leaflet precisa do elemento já inserido na página para medir o tamanho
+        const map = L.map(canvas, {
+            zoomControl: false,
+            zoomSnap: 0.25,
+            maxZoom: 19,
+            maxBoundsViscosity: 0.8,
+        });
+        L.tileLayer(TILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(map);
+
+        const bounds = L.latLngBounds(geo.bounds);
+        mine.forEach((p) => bounds.extend(p.latlng));
+        const padding = L.point(24, 24);
+        const showAll = () => map.fitBounds(bounds, { padding, animate: false });
+        let homeZoom = 0;
+        function setHome() {
+            map.setMinZoom(0);
+            homeZoom = map.getBoundsZoom(bounds, false, padding.multiplyBy(2));
+            map.setMinZoom(homeZoom);
+        }
+
+        const outside = [-360, 360].map((d) => geo.lon0 + d);
+        const world = [
+            [-85, outside[0]],
+            [85, outside[0]],
+            [85, outside[1]],
+            [-85, outside[1]],
+        ];
+        const outline = L.layerGroup([
+            L.polygon([world, ...geo.outline], {
+                stroke: false,
+                fillColor: '#e6e2d9',
+                fillOpacity: 0.85,
+                interactive: false,
+            }),
+            L.polygon(geo.outline, {
+                fill: false,
+                color: '#2a6fd6',
+                weight: 1.5,
+                interactive: false,
+            }),
+        ]);
+        const syncOutline = () => {
+            if (map.getZoom() < homeZoom + 3) outline.addTo(map);
+            else outline.remove();
+        };
+
+        /* Pins muito próximos na tela viram um círculo com a quantidade. */
+        const layer = L.layerGroup().addTo(map);
+        let pinsKey = '';
+
+        function createPin(items) {
+            const single = items.length === 1;
+            const names = items.map((p) => p.name).join(', ');
+            const area = L.latLngBounds(items.map((p) => p.latlng));
+            const icon = L.divIcon({
+                className: single ? 'pl-pin' : 'pl-pin is-group',
+                html: single ? pinIcon() : el('span', null, String(items.length)),
+                iconSize: [44, 44],
+                iconAnchor: single ? [22, 44] : [22, 22],
+            });
+            const marker = L.marker(area.getCenter(), { icon, riseOnHover: true }).addTo(layer);
+            marker.bindTooltip(el('span', null, names), {
+                className: 'pl-tip',
+                direction: 'top',
+                offset: [0, single ? -40 : -18],
+            });
+            const activate = () => {
+                if (single) openPlace(items[0], geo.name);
+                else map.fitBounds(area, { padding: [60, 60], maxZoom: 19 });
+            };
+            marker.on('click', activate);
+            marker.on('keypress', (e) => {
+                if (e.originalEvent.key === 'Enter') activate();
+            });
+            marker
+                .getElement()
+                .setAttribute('aria-label', single ? names : `${items.length} lugares: ${names}`);
+            return { marker, items };
+        }
+
+        function drawPins() {
+            const zoom = map.getZoom();
+            const groups = [];
+            mine.forEach((place) => {
+                const point = map.project(place.latlng, zoom);
+                const group =
+                    zoom < map.getMaxZoom() && groups.find((g) => g.point.distanceTo(point) < 32);
+                if (group) group.items.push(place);
+                else groups.push({ point, items: [place] });
+            });
+            const key = groups.map((g) => g.items.map((p) => mine.indexOf(p)).join('-')).join('|');
+            if (key === pinsKey) return;
+            pinsKey = key;
+            layer.clearLayers();
+            markers = groups.map((g) => createPin(g.items));
+        }
+
+        L.control
+            .zoom({ position: 'topright', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' })
+            .addTo(map);
+        const reset = L.control({ position: 'topright' });
+        reset.onAdd = () => {
+            const button = el(
+                'button',
+                {
+                    type: 'button',
+                    class: 'pl-reset',
+                    title: 'Ver o país inteiro',
+                    'aria-label': 'Ver o país inteiro',
+                    onclick: showAll,
+                },
+                '⤢'
+            );
+            const bar = el('div', { class: 'leaflet-bar' }, button);
+            L.DomEvent.disableClickPropagation(bar);
+            return bar;
+        };
+        reset.addTo(map);
+
+        // no zoom mínimo, a roda para baixo volta a rolar a página
+        frame.addEventListener(
+            'wheel',
+            (e) => {
+                if (e.deltaY > 0 && map.getZoom() <= map.getMinZoom()) e.stopPropagation();
+            },
+            { capture: true, passive: true }
+        );
+
+        showAll();
+        setHome();
+        showAll();
+        const limit = bounds.pad(0.5);
+        map.setMaxBounds([
+            [Math.max(limit.getSouth(), -85), limit.getWest()],
+            [Math.min(limit.getNorth(), 85), limit.getEast()],
+        ]);
+        map.on('zoomend', () => {
+            syncOutline();
+            drawPins();
+        });
+        map.on('resize', () => {
+            setHome();
+            syncOutline();
+        });
+        syncOutline();
+        drawPins();
+        cleanup = () => map.remove();
     }
 
     /* ── Rotas ──────────────────────────────────────────────────────────── */

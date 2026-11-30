@@ -28,4 +28,11 @@ python3 lugares/build_maps.py
 
 Na raiz do repositório, rode `python3 -m http.server` e abra <http://localhost:8000/lugares/>.
 
+## Mapa de ruas
+
+O mapa de cada país usa [Leaflet](https://leafletjs.com/) 1.9.4 (copiado em `vendor/leaflet/`) com os
+tiles do OpenStreetMap, carregados de `tile.openstreetmap.org`. O serviço é gratuito, sem garantia
+de disponibilidade, e tem uma [política de uso](https://operations.osmfoundation.org/policies/tiles/):
+mantenha a atribuição visível no mapa.
+
 Os contornos vêm do [Natural Earth](https://www.naturalearthdata.com/) (domínio público).

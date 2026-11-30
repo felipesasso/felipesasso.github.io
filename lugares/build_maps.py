@@ -13,7 +13,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-from shapely.geometry import LineString, Polygon, box, shape
+from shapely.geometry import Polygon, box, shape
 from shapely.ops import unary_union
 from shapely.validation import make_valid
 
@@ -74,7 +74,7 @@ def units(scale):
 
 
 def laea(lon, lat, lon0, lat0):
-    """Projeção azimutal equivalente de Lambert (a mesma fórmula está em app.js)."""
+    """Projeção azimutal equivalente de Lambert, usada nos mapas dos continentes."""
     lam, phi, lam0, phi0 = map(math.radians, (lon, lat, lon0, lat0))
     d = 1 + math.sin(phi0) * math.sin(phi) + math.cos(phi0) * math.cos(phi) * math.cos(lam - lam0)
     k = math.sqrt(2 / max(d, 1e-6))
@@ -90,14 +90,6 @@ def polygons(g):
     if g.geom_type == 'Polygon':
         return [g]
     return [p for part in getattr(g, 'geoms', []) for p in polygons(part)]
-
-
-def linestrings(g):
-    if g.is_empty:
-        return []
-    if g.geom_type == 'LineString':
-        return [g]
-    return [s for part in getattr(g, 'geoms', []) for s in linestrings(part)]
 
 
 class Projection:
@@ -140,10 +132,9 @@ def number(v, decimals):
     return text.rstrip('0').rstrip('.') if '.' in text else text
 
 
-def ring_path(coords, decimals, close=True):
-    points = list(coords)[:-1] if close else list(coords)
-    body = 'L'.join(f'{number(x, decimals)} {number(y, decimals)}' for x, y in points)
-    return 'M' + body + ('Z' if close else '')
+def ring_path(coords, decimals):
+    points = list(coords)[:-1]
+    return 'M' + 'L'.join(f'{number(x, decimals)} {number(y, decimals)}' for x, y in points) + 'Z'
 
 
 def svg_path(projection, g, tolerance, min_area, decimals):
@@ -212,7 +203,8 @@ def center(polygon):
     return (math.degrees(math.atan2(y, x)), math.degrees(math.atan2(z, math.hypot(x, y))))
 
 
-def build_country(code, places, world, lakes, province_lines):
+def build_country(code, places, world):
+    """Contorno em latitude/longitude, usado pelo Leaflet sobre o mapa de ruas."""
     matches = [u for u in world if u[0] == code]
     if not matches:
         raise SystemExit(f'Código de país desconhecido em places.json: {code}')
@@ -221,58 +213,45 @@ def build_country(code, places, world, lakes, province_lines):
     largest = max(parts, key=lambda p: p.area)
     lon0, lat0 = center(largest)
 
-    # Enquadra o território principal e qualquer ilha que tenha um lugar seu.
-    framed = [
-        p for p in parts if p.area >= 0.15 * largest.area or angle(center(p), (lon0, lat0)) < 15
-    ]
+    # Enquadra o território principal, as ilhas próximas a ele (em cadeia, como no Ártico
+    # canadense) e qualquer ilha distante que tenha um lugar seu.
+    framed = [p for p in parts if p.area >= 0.15 * largest.area]
+    pending = [p for p in parts if p.area < 0.15 * largest.area]
+    frontier = list(framed)
+    while frontier:
+        added = [p for p in pending if any(p.distance(f) < 4 for f in frontier)]
+        pending = [p for p in pending if not any(p is a for a in added)]
+        framed += added
+        frontier = added
     for place in places:
         nearest = min(parts, key=lambda p: p.distance(shape_point(place)))
-        if nearest not in framed:
+        if not any(nearest is f for f in framed):
             framed.append(nearest)
-    vertices = [(c[0], c[1]) for p in framed for c in p.exterior.coords]
-    projection = Projection(lon0, lat0, vertices, 28)
 
-    km_per_unit = 6371 / projection.params['s']
-    large = km_per_unit > 3
-    tolerance = 0.2
-    min_area = 0.25 if large else 0.05
+    def wrap(lon):
+        # mantém as longitudes contínuas em países que cruzam o meridiano 180
+        return round((lon - lon0 + 180) % 360 - 180 + lon0, 4)
 
-    def near(geometry):
-        return any(
-            angle((c[0], c[1]), (lon0, lat0)) < 60
-            for p in polygons(geometry)
-            for c in p.exterior.coords
-        )
+    lons = [wrap(c[0]) for p in framed for c in p.exterior.coords]
+    lats = [round(c[1], 4) for p in framed for c in p.exterior.coords]
+    tolerance = max(max(lons) - min(lons), max(lats) - min(lats)) / 3000
 
-    context = ''.join(
-        svg_path(projection, other, 0.4, 0.8, 1)
-        for other_code, _, _, other in world
-        if other_code != code and near(other)
-    )
-    lake_rank = 4 if large else 9
-    water = ''.join(
-        svg_path(projection, lake, tolerance, 1.0, 1)
-        for rank, lake in lakes
-        if rank <= lake_rank and near(lake)
-    )
-    inner = ''
-    for line_code, line in province_lines:
-        if line_code != code:
+    outline = []
+    for part in parts:
+        if part.area < (4 * tolerance) ** 2 and not any(part is f for f in framed):
             continue
-        for segment in linestrings(line):
-            points = [projection.point(c[0], c[1]) for c in segment.coords]
-            inner += ring_path(LineString(points).simplify(tolerance).coords, 1, close=False)
+        for simple in polygons(part.simplify(tolerance, preserve_topology=True)):
+            for ring in (simple.exterior, *simple.interiors):
+                outline.append([[round(c[1], 4), wrap(c[0])] for c in ring.coords[:-1]])
 
     continent_id = next((c[0] for c in CONTINENTS if c[2] == continent_name), None)
     return dict(
         id=code,
         name=name,
         continent=continent_id,
-        proj=projection.params,
-        land=svg_path(projection, g, tolerance, min_area, 2),
-        context=context,
-        lakes=water,
-        inner=inner,
+        lon0=round(lon0, 4),
+        bounds=[[min(lats), min(lons)], [max(lats), max(lons)]],
+        outline=outline,
     )
 
 
@@ -291,18 +270,9 @@ def main():
     write(OUT / 'continents.json', dict(continents=build_continents(units('50m'))))
 
     world = units('10m')
-    lakes = [
-        (f['properties'].get('scalerank') or 0, make_valid(shape(f['geometry'])))
-        for f in load('ne_10m_lakes')
-    ]
-    province_lines = [
-        (f['properties'].get('ADM0_A3'), shape(f['geometry']))
-        for f in load('ne_10m_admin_1_states_provinces_lines')
-        if f['geometry']
-    ]
     for code in sorted({p['country'] for p in places}):
         mine = [p for p in places if p['country'] == code]
-        write(OUT / f'{code}.json', build_country(code, mine, world, lakes, province_lines))
+        write(OUT / f'{code}.json', build_country(code, mine, world))
 
 
 if __name__ == '__main__':

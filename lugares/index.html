@@ -10,6 +10,8 @@
         <meta name="theme-color" content="#faf8f4" />
         <link rel="canonical" href="https://felipesasso.github.io/lugares/" />
 
+        <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+
         <style>
             body {
                 margin: 0;
@@ -122,26 +124,24 @@
             .pl-continent strong { font-size: 15px; }
             .pl-map { position: relative; width: 100%; box-sizing: border-box; aspect-ratio: 10 / 7; overflow: hidden; background: oklch(96% 0.008 85); border: 1px solid oklch(90% 0.005 85); border-radius: 8px; }
             .pl-map > svg { display: block; width: 100%; height: 100%; }
-            .pl-map path { vector-effect: non-scaling-stroke; }
+            .pl-map > svg path { vector-effect: non-scaling-stroke; }
             .pl-context { fill: #e6e2d9; stroke: #fff; }
             .pl-country { fill: #cfc9bc; stroke: #fff; }
             .pl-country:hover { filter: brightness(0.94); }
             .pl-country.is-visited { fill: #2a6fd6; cursor: pointer; }
             .pl-country.is-visited:hover { filter: brightness(1.2); }
-            .pl-neighbours { fill: #e6e2d9; stroke: #cbc5b8; }
-            .pl-land { fill: #fff; stroke: #2a6fd6; stroke-width: 1.2; }
-            .pl-water { fill: oklch(96% 0.008 85); }
-            .pl-borders { fill: none; stroke: #b4aea1; stroke-dasharray: 3 3; }
-            .pl-zoomable { cursor: grab; user-select: none; }
-            .pl-zoomable:active { cursor: grabbing; }
-            .pl-pins { position: absolute; inset: 0; pointer-events: none; }
-            .pl-pin { position: absolute; width: 44px; height: 44px; padding: 0; display: flex; justify-content: center; align-items: flex-end; background: transparent; border: 0; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+            .pl-country-map { isolation: isolate; }
+            .pl-leaflet { position: absolute; inset: 0; background: oklch(96% 0.008 85); font-family: inherit; }
+            .pl-pin { display: flex; justify-content: center; align-items: flex-end; -webkit-tap-highlight-color: transparent; }
+            .pl-pin.is-group { align-items: center; }
+            .pl-country-map .leaflet-bar a, .pl-reset { width: 44px; height: 44px; line-height: 44px; }
+            .pl-reset { display: block; padding: 0; background: #fff; border: 0; border-radius: 2px; color: #000; font-size: 20px; cursor: pointer; }
+            .leaflet-tooltip.pl-tip { background: oklch(22% 0.01 85); border: 0; color: #fff; font-size: 12px; padding: 6px 10px; border-radius: 6px; }
+            .leaflet-tooltip-top.pl-tip::before { border-top-color: oklch(22% 0.01 85); }
             .pl-pin-shape { fill: #1d5bbf; stroke: #fff; stroke-width: 2; }
-            .pl-pin.is-group { align-items: center; transform: translate(-50%, -50%); }
             .pl-pin.is-group span { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; border: 3px solid #fff; border-radius: 50%; background: #1d5bbf; color: #fff; font-size: 14px; font-weight: 600; }
             .pl-tooltip { position: absolute; z-index: 2; pointer-events: none; white-space: nowrap; background: oklch(22% 0.01 85); color: #fff; font-size: 12px; padding: 6px 10px; border-radius: 6px; }
-            .pl-controls { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 6px; }
-            .pl-controls button, .pl-close { width: 44px; height: 44px; background: #fff; border: 1px solid oklch(90% 0.005 85); border-radius: 6px; color: oklch(22% 0.01 85); font-size: 20px; cursor: pointer; }
+            .pl-close { width: 44px; height: 44px; background: #fff; border: 1px solid oklch(90% 0.005 85); border-radius: 6px; color: oklch(22% 0.01 85); font-size: 20px; cursor: pointer; }
             .pl-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: oklch(45% 0.01 85); }
             .pl-legend span { display: flex; align-items: center; gap: 8px; }
             .pl-legend i { width: 12px; height: 12px; border-radius: 3px; }
@@ -223,6 +223,7 @@
         <script>
             document.getElementById('currentYear').textContent = new Date().getFullYear();
         </script>
+        <script src="vendor/leaflet/leaflet.js"></script>
         <script src="app.js"></script>
     </body>
 </html>
