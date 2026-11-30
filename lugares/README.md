@@ -8,8 +8,9 @@ Inclua um item em `places.json`:
 
 | campo | descrição |
 | --- | --- |
-| `country` | código do país no Natural Earth (`CAN`, `BRA`, `ENG`, `SCT`; França continental é `FXX`) |
-| `name`, `kind`, `region` | nome, o que é o lugar e onde fica |
+| `country` | código do país no Natural Earth (`ITA`, `BRA`, `ENG`, `SCT`; França continental é `FXX`) |
+| `name`, `region` | nome e cidade (a lista é agrupada por `region`) |
+| `category`, `kind` | seção da lista (ex.: `Turismo`) e o que é o lugar (`kind` é opcional) |
 | `lat`, `lon` | coordenadas em graus decimais |
 | `about`, `comment` | descrição e seu comentário (opcionais) |
 | `mapsUrl` | link do Google Maps (opcional; sem ele, o link é uma busca por `query` ou pelo nome) |

@@ -167,12 +167,13 @@
 
     /* ── Mapa do país ───────────────────────────────────────────────────── */
     function openPlace(place, countryName) {
-        document.getElementById('dialog-kind').textContent = place.kind || '';
+        document.getElementById('dialog-kind').textContent = place.kind || place.category || '';
         document.getElementById('dialog-title').textContent = place.name;
         document.getElementById('dialog-region').textContent = [place.region, countryName]
             .filter(Boolean)
             .join(' · ');
         document.getElementById('dialog-about').textContent = place.about || '';
+        document.getElementById('dialog-about').hidden = !place.about;
         document.getElementById('dialog-comment').textContent = place.comment || '';
         document.getElementById('dialog-comment-box').hidden = !place.comment;
         document.getElementById('dialog-link').href = mapsUrl(place, countryName);
@@ -211,7 +212,7 @@
         let markers = [];
         const markerOf = (place) => markers.find((m) => m.items.includes(place))?.marker;
 
-        const list = mine.map((place) =>
+        const placeButton = (place) =>
             el(
                 'button',
                 {
@@ -225,13 +226,23 @@
                     onpointerleave: () => markerOf(place)?.closeTooltip(),
                 },
                 el('strong', null, place.name),
+                place.kind ? el('span', { class: 'pl-muted' }, place.kind) : null
+            );
+
+        // lista agrupada por cidade e, dentro dela, por categoria, na ordem de places.json
+        const unique = (items, key) => [...new Set(items.map((p) => p[key] || ''))];
+        const list = unique(mine, 'region').flatMap((region) => {
+            const local = mine.filter((p) => (p.region || '') === region);
+            const sections = unique(local, 'category').flatMap((category) => [
+                category ? el('h4', null, category) : null,
                 el(
-                    'span',
-                    { class: 'pl-muted' },
-                    [place.kind, place.region].filter(Boolean).join(' · ')
-                )
-            )
-        );
+                    'div',
+                    { class: 'pl-places' },
+                    ...local.filter((p) => (p.category || '') === category).map(placeButton)
+                ),
+            ]);
+            return [region ? el('h3', null, `${region} · ${local.length}`) : null, ...sections];
+        });
 
         view.replaceChildren(
             el('h2', null, geo.name),
@@ -241,8 +252,8 @@
                 { class: 'pl-muted' },
                 'Use a roda do mouse, o gesto de pinça ou os botões para aproximar. Arraste para mover. Um círculo com número reúne lugares próximos.'
             ),
-            el('h3', null, plural(mine.length, 'lugar favorito', 'lugares favoritos')),
-            el('div', { class: 'pl-places' }, ...list)
+            el('p', null, plural(mine.length, 'lugar favorito', 'lugares favoritos')),
+            ...list.filter(Boolean)
         );
 
         // o Leaflet precisa do elemento já inserido na página para medir o tamanho
@@ -306,7 +317,11 @@
                 iconAnchor: single ? [22, 44] : [22, 22],
             });
             const marker = L.marker(area.getCenter(), { icon, riseOnHover: true }).addTo(layer);
-            marker.bindTooltip(el('span', null, names), {
+            // grupos grandes mostram só a quantidade, para o balão não ficar largo demais
+            const regions = new Set(items.map((p) => p.region));
+            const place = regions.size === 1 && items[0].region ? ` em ${items[0].region}` : '';
+            const label = items.length > 3 ? `${items.length} lugares${place}` : names;
+            marker.bindTooltip(el('span', null, label), {
                 className: 'pl-tip',
                 direction: 'top',
                 offset: [0, single ? -40 : -18],
