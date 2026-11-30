@@ -271,6 +271,9 @@
         const showAll = () => map.fitBounds(bounds, { padding, animate: false });
         let homeZoom = 0;
         function setHome() {
+            // medindo quase zero (elemento oculto), o cálculo levaria o mapa ao zoom máximo
+            const size = map.getSize();
+            if (size.x <= 2 * padding.x || size.y <= 2 * padding.y) return;
             map.setMinZoom(0);
             homeZoom = map.getBoundsZoom(bounds, false, padding.multiplyBy(2));
             map.setMinZoom(homeZoom);
