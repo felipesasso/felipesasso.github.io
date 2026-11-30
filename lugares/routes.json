@@ -1,0 +1,19 @@
+[
+    {
+        "id": "joanesburgo-kruger",
+        "country": "ZAF",
+        "name": "Road trip Joanesburgo → Kruger",
+        "points": {
+            "Aeroporto de Joanesburgo": [-26.1333, 28.230277],
+            "Crocodile Bridge": [-25.358598, 31.892772]
+        },
+        "days": [
+            ["Aeroporto de Joanesburgo", "Pick n Pay Hypermarket Boksburg", "Clarkys lakeside restaurant", "Clarkysbucklist Dullstroom"],
+            ["Clarkysbucklist Dullstroom", "Harrie's Pancakes Graskop", "Lisbon Falls", "Bourke's Luck Potholes", "Lowveld View", "Three Rondavels View Point", "The Pinnacle Rock", "Hotel Numbi & Garden Suites"],
+            ["Hotel Numbi & Garden Suites", "Skukuza Rest Camp"],
+            ["Skukuza Rest Camp", "Afsaal Trader's Rest", "Crocodile Bridge", "Lower Sabie Rest Camp"],
+            ["Lower Sabie Rest Camp", "Nkumbe View Site", "Tshokwane Trading Post & Picnic Site", "Lower Sabie Rest Camp"],
+            ["Lower Sabie Rest Camp", "Crocodile Bridge", "Garden Court O.R. Tambo International"]
+        ]
+    }
+]
