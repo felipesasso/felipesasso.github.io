@@ -2,6 +2,7 @@
     {
         "id": "joanesburgo-kruger",
         "country": "ZAF",
+        "trip": "Joanesburgo → Kruger",
         "name": "Road trip Joanesburgo → Kruger",
         "points": {
             "Aeroporto de Joanesburgo": [-26.1333, 28.230277],

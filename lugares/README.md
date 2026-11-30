@@ -12,6 +12,7 @@ Inclua um item em `places.json`:
 | `country` | código do país no Natural Earth (`ITA`, `BRA`, `ENG`, `SCT`; França continental é `FXX`) |
 | `name`, `region` | nome e cidade (a lista é agrupada por `region`) |
 | `category`, `kind` | seção da lista (ex.: `Turismo`) e o que é o lugar (`kind` é opcional) |
+| `trip` | viagem (opcional); se o país tiver mais de uma, cada uma vira uma aba |
 | `lat`, `lon` | coordenadas em graus decimais |
 | `about`, `comment` | descrição e seu comentário (opcionais) |
 | `mapsUrl` | link do Google Maps (opcional; sem ele, o link é uma busca por `query` ou pelo nome) |
@@ -19,7 +20,7 @@ Inclua um item em `places.json`:
 
 ## Road trip
 
-`routes.json` descreve cada viagem: `id`, `country`, `name`, `days` (uma lista de paradas por dia,
+`routes.json` descreve cada viagem: `id`, `country`, `trip` (a mesma de `places.json`), `name`, `days` (uma lista de paradas por dia,
 na ordem percorrida) e `points`. Cada parada é o `name` de um lugar do mesmo país em `places.json`
 ou uma chave de `points` (`[lat, lon]`), usada para pontos de passagem sem pin.
 

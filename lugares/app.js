@@ -1,5 +1,5 @@
 /* Página /lugares: continentes → mapa do continente → mapa do país com pins.
-   Rotas: #  |  #eu  |  #eu/ENG                                              */
+   Rotas: #  |  #eu  |  #eu/ENG  |  #af/ZAF/cidade-do-cabo (aba de uma viagem) */
 (function () {
     'use strict';
 
@@ -49,6 +49,13 @@
     const placesIn = (code) => places.filter((p) => p.country === code);
     const visitedIn = (continent) => continent.countries.filter((c) => placesIn(c.id).length);
     const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+    const slugify = (text) =>
+        text
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
 
     function mapsUrl(place, countryName) {
         if (place.mapsUrl && place.mapsUrl.startsWith('https://')) return place.mapsUrl;
@@ -203,9 +210,9 @@
 
     /* ── Road trips ─────────────────────────────────────────────────────── */
     // junta cada parada de routes.json ao lugar ou ao ponto de passagem correspondente
-    function tripsOf(code, mine, wrapLon) {
+    function tripsOf(code, current, mine, wrapLon) {
         return routes
-            .filter((route) => route.country === code)
+            .filter((route) => route.country === code && (!current || route.trip === current))
             .map((route) => {
                 const find = (name) => {
                     const place = mine.find((p) => p.name === name);
@@ -369,14 +376,37 @@
 
     /* Mapa com ruas (Leaflet + OpenStreetMap). De longe, o que está fora do país fica
        encoberto; ao aproximar, a máscara sai, porque o contorno é simplificado. */
-    function renderCountry(continent, geo) {
+    function renderCountry(continent, geo, slug) {
         setCrumbs(continent, geo.name);
         // mantém as longitudes contínuas em países que cruzam o meridiano 180
         const wrapLon = (lon) => ((lon - geo.lon0 + 540) % 360) - 180 + geo.lon0;
-        const mine = placesIn(geo.id).map((p) => ({
+        const all = placesIn(geo.id).map((p) => ({
             ...p,
             latlng: L.latLng(p.lat, wrapLon(p.lon)),
         }));
+        // só há abas quando o país tem mais de uma viagem
+        const tripName = (p) => p.trip || 'Outros lugares';
+        const groups = [...new Set(all.map(tripName))];
+        const current =
+            groups.length > 1 ? groups.find((g) => slugify(g) === slug) || groups[0] : null;
+        const mine = current ? all.filter((p) => tripName(p) === current) : all;
+        const tabs = current
+            ? el(
+                  'nav',
+                  { class: 'pl-chips', 'aria-label': 'Viagens' },
+                  ...groups.map((g) =>
+                      el(
+                          'a',
+                          {
+                              class: 'pf-chip pl-tab',
+                              href: `#${continent.id}/${geo.id}/${slugify(g)}`,
+                              'aria-current': g === current ? 'page' : null,
+                          },
+                          `${g} · ${all.filter((p) => tripName(p) === g).length}`
+                      )
+                  )
+              )
+            : null;
 
         const canvas = el('div', {
             class: 'pl-leaflet',
@@ -419,12 +449,11 @@
             return [region ? el('h3', null, `${region} · ${local.length}`) : null, ...sections];
         });
 
-        const trips = tripsOf(geo.id, mine, wrapLon);
+        const trips = tripsOf(geo.id, current, mine, wrapLon);
         const tripSlot = el('div', { class: 'pl-trips' });
 
         view.replaceChildren(
-            el('h2', null, geo.name),
-            frame,
+            ...[el('h2', null, geo.name), tabs, frame].filter(Boolean),
             el(
                 'p',
                 { class: 'pl-muted' },
@@ -445,11 +474,27 @@
         L.tileLayer(TILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(map);
 
         const bounds = L.latLngBounds(geo.bounds);
-        mine.forEach((p) => bounds.extend(p.latlng));
+        all.forEach((p) => bounds.extend(p.latlng));
         // acima da máscara do país e abaixo dos pins
         map.createPane('route').style.zIndex = 450;
         const padding = L.point(24, 24);
-        const showAll = () => map.fitBounds(bounds, { padding, animate: false });
+        // numa aba, a visão inicial enquadra a viagem; dá para afastar até o país inteiro
+        const focus = current
+            ? L.latLngBounds([
+                  ...mine.map((p) => p.latlng),
+                  ...trips.flatMap((t) => t.days.flatMap((d) => d.line)),
+              ])
+            : null;
+        const showAll = () =>
+            focus
+                ? map.fitBounds(focus, {
+                      paddingTopLeft: [32, 56],
+                      paddingBottomRight: [72, 32],
+                      maxZoom: 14,
+                      animate: false,
+                  })
+                : map.fitBounds(bounds, { padding, animate: false });
+        const resetLabel = current ? 'Ver todos os lugares da viagem' : 'Ver o país inteiro';
         let homeZoom = 0;
         function setHome() {
             // medindo quase zero (elemento oculto), o cálculo levaria o mapa ao zoom máximo
@@ -524,6 +569,27 @@
             return { marker, items };
         }
 
+        // centro do desenho na tela: o pin fica acima do ponto, o círculo fica sobre ele
+        function iconCenter(items, zoom) {
+            const area = L.latLngBounds(items.map((p) => p.latlng));
+            const point = map.project(area.getCenter(), zoom);
+            return items.length > 1 ? point : point.subtract([0, 25]);
+        }
+
+        // junta marcadores que ficariam um por cima do outro e atrapalhariam o clique
+        function mergeOverlapping(groups, zoom) {
+            for (let i = 0; i < groups.length; i += 1) {
+                const center = iconCenter(groups[i].items, zoom);
+                const j = groups.findIndex(
+                    (g, k) => k !== i && iconCenter(g.items, zoom).distanceTo(center) < 32
+                );
+                if (j < 0) continue;
+                groups[i].items.push(...groups[j].items);
+                groups.splice(j, 1);
+                i = -1;
+            }
+        }
+
         function drawPins() {
             const zoom = map.getZoom();
             const groups = [];
@@ -534,6 +600,7 @@
                 if (group) group.items.push(place);
                 else groups.push({ point, items: [place] });
             });
+            if (zoom < map.getMaxZoom()) mergeOverlapping(groups, zoom);
             const key = groups.map((g) => g.items.map((p) => mine.indexOf(p)).join('-')).join('|');
             if (key === pinsKey) return;
             pinsKey = key;
@@ -551,8 +618,8 @@
                 {
                     type: 'button',
                     class: 'pl-reset',
-                    title: 'Ver o país inteiro',
-                    'aria-label': 'Ver o país inteiro',
+                    title: resetLabel,
+                    'aria-label': resetLabel,
                     onclick: showAll,
                 },
                 '⤢'
@@ -605,7 +672,7 @@
     /* ── Rotas ──────────────────────────────────────────────────────────── */
     async function render() {
         const id = ++renderId;
-        const [continentId, code] = location.hash.slice(1).split('/');
+        const [continentId, code, slug] = location.hash.slice(1).split('/');
         const continent = continents.find((c) => c.id === continentId);
         cleanup();
         cleanup = () => {};
@@ -626,7 +693,7 @@
             );
             return;
         }
-        if (id === renderId) renderCountry(continent, countryMaps.get(code));
+        if (id === renderId) renderCountry(continent, countryMaps.get(code), slug);
     }
 
     document.getElementById('dialog-close').addEventListener('click', () => dialog.close());
