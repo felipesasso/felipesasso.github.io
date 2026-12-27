@@ -206,8 +206,8 @@ git pull origin main
 
 # baixa + reaplica seus commits por cima
 git pull --rebase`,
-        notes: `git pull = git fetch + git merge. Fetch first if you want to review incoming changes before merging them in.`,
-        notes_pt: `git pull = git fetch + git merge. Faça fetch primeiro se quiser revisar as mudanças antes de mesclá-las.`,
+        notes: `git pull = git fetch + git merge. Fetch first if you want to review incoming changes before merging them in. If you and the remote both have new commits, recent Git versions stop and ask you to choose: \`git pull --no-rebase\` (merge) or \`git pull --rebase\`.`,
+        notes_pt: `git pull = git fetch + git merge. Faça fetch primeiro se quiser revisar as mudanças antes de mesclá-las. Se você e o remoto têm commits novos, versões recentes do Git param e pedem uma escolha: \`git pull --no-rebase\` (merge) ou \`git pull --rebase\`.`,
     },
     clone: {
         title: 'git clone',
@@ -244,8 +244,8 @@ const GW_BRANCH_COMMANDS = [
     },
     {
         cmd: 'git merge feature',
-        desc: 'While on "main", merge the commits from "feature" into it — creates a merge commit joining both histories.',
-        desc_pt: 'Estando na "main", mescla os commits da "feature" nela — cria um commit de merge juntando os dois históricos.',
+        desc: 'While on "main", merge the commits from "feature" into it. If "main" also has new commits, this creates a merge commit; if not, "main" just moves forward (a "fast-forward").',
+        desc_pt: 'Estando na "main", mescla os commits da "feature" nela. Se a "main" também tem commits novos, cria um commit de merge; se não, a "main" só avança (um "fast-forward").',
     },
     {
         cmd: 'git push -u origin feature',
@@ -324,8 +324,8 @@ const GW_GLOSSARY = [
     {
         term: 'Merge vs. Rebase',
         term_pt: 'Merge vs. Rebase',
-        definition: `Both combine work from two branches. \`merge\` adds a new "merge commit" that joins the two histories together as-is. \`rebase\` rewrites your branch's commits to sit on top of the other branch's latest commit, producing a straight, linear history (but new commit hashes).`,
-        definition_pt: `Os dois combinam o trabalho de duas branches. \`merge\` adiciona um novo "commit de merge" que junta os dois históricos como estão. \`rebase\` reescreve os commits da sua branch para ficarem em cima do commit mais recente da outra branch, produzindo um histórico linear (mas com novos hashes de commit).`,
+        definition: `Both combine work from two branches. \`merge\` keeps the two histories as they are and, if both have new commits, joins them with a "merge commit". \`rebase\` rewrites your branch's commits to sit on top of the other branch's latest commit, producing a straight, linear history (but new commit hashes).`,
+        definition_pt: `Os dois combinam o trabalho de duas branches. \`merge\` mantém os dois históricos como estão e, se ambos têm commits novos, junta os dois com um "commit de merge". \`rebase\` reescreve os commits da sua branch para ficarem em cima do commit mais recente da outra branch, produzindo um histórico linear (mas com novos hashes de commit).`,
     },
     {
         term: 'Pull Request (PR)',
@@ -482,8 +482,8 @@ const GW_CHEATSHEET = [
         items: [
             {
                 cmd: 'git restore <file>',
-                desc: 'Discard unstaged changes to a file, reverting it to the last commit.',
-                desc_pt: 'Descarta mudanças sem stage de um arquivo, revertendo-o para o último commit.',
+                desc: 'Discard unstaged changes to a file. It goes back to the staged version, or to the last commit if nothing is staged.',
+                desc_pt: 'Descarta mudanças sem stage de um arquivo. Ele volta para a versão em stage, ou para o último commit se não houver nada em stage.',
             },
             {
                 cmd: 'git restore --staged <file>',

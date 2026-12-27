@@ -1,34 +1,34 @@
 /* Go Concurrency — animation scenes
    One scene per topic, keyed by topic id. Each scene is an async script
-   that drives the engine API (engine.js); scripts loop automatically.
+   that drives the engine API (anim-engine.js); scripts loop automatically.
    Logical canvas width is 720; heights vary per scene.
 
    User-facing strings (captions passed to api.say, goroutine/channel/state
    labels and notes) are wrapped in L(en, pt), which picks the Portuguese
-   string when window.GC_I18N.currentLanguage === 'pt' (set by app.js),
+   string when window.TOPICS_I18N.currentLanguage === 'pt' (set by app.js),
    falling back to English otherwise. Go identifiers, keywords and syntax
    fragments (e.g. "ch <- 42", "wg.Wait()", "make(chan int)") are kept as-is
    in both languages — only the surrounding prose is translated. */
 
 (function () {
     function L(en, pt) {
-        return (window.GC_I18N && window.GC_I18N.currentLanguage === 'pt') ? pt : en;
+        return (window.TOPICS_I18N && window.TOPICS_I18N.currentLanguage === 'pt') ? pt : en;
     }
 
-    const GO_ANIMATIONS = {
+    const TOPIC_ANIMATIONS = {
     /* ── main exits, goroutines die ───────────────────────────────────── */
     goroutines: {
         height: 215,
         async run(api) {
-            const main = api.goroutine('main()', 40, 85);
+            const main = api.box('main()', 40, 85);
             api.state(main, 'running');
             await api.say(L('A Go program starts with a single goroutine: main.', 'Um programa Go começa com uma única goroutine: main.'));
 
-            const w1 = api.goroutine('worker(1)', 430, 20);
+            const w1 = api.box('worker(1)', 430, 20);
             api.state(w1, 'running');
             await api.say(L('go worker(1) — the call returns instantly; the worker runs concurrently.', 'go worker(1) — a chamada retorna instantaneamente; o worker roda concorrentemente.'));
 
-            const w2 = api.goroutine('worker(2)', 430, 145);
+            const w2 = api.box('worker(2)', 430, 145);
             api.state(w2, 'running');
             await api.say(L('go worker(2) — three goroutines now share the scheduler.', 'go worker(2) — agora três goroutines compartilham o scheduler.'));
             await api.sleep(700);
@@ -38,7 +38,7 @@
             await api.sleep(500);
 
             api.state(main, 'done', L('returned', 'retornou'));
-            api.state(w2, 'killed', L('killed mid-work', 'morto no meio do trabalho'));
+            api.state(w2, 'killed', L('killed mid-work', 'interrompido'));
             await api.say(L('When main returns, the whole program exits — worker(2) never gets to finish.', 'Quando main retorna, o programa inteiro termina — worker(2) nunca chega a terminar.'));
         },
     },
@@ -47,8 +47,8 @@
     'unbuffered-channels': {
         height: 195,
         async run(api) {
-            const sender = api.goroutine(L('sender', 'remetente'), 40, 80);
-            const receiver = api.goroutine(L('receiver', 'receptor'), 550, 80);
+            const sender = api.box(L('sender', 'remetente'), 40, 80);
+            const receiver = api.box(L('receiver', 'receptor'), 550, 80);
             const ch = api.channel('ch := make(chan int)', 333, 85, 0);
             api.state(sender, 'running');
             api.state(receiver, 'idle', L('not ready yet', 'ainda não pronto'));
@@ -64,7 +64,7 @@
 
             const mid = ch.center();
             await api.move(t, mid.x, mid.y, 380);
-            await api.move(t, 615, 103, 380);
+            await api.move(t, 532, 103, 380);
             api.state(sender, 'running', L('send returned', 'envio retornou'));
             api.state(receiver, 'running', L('got 42', 'recebeu 42'));
             await api.say(L('The value is handed off and both continue. The handoff IS the synchronization.', 'O valor é entregue e ambos continuam. A entrega É a sincronização.'));
@@ -77,8 +77,8 @@
     'buffered-channels': {
         height: 215,
         async run(api) {
-            const producer = api.goroutine(L('producer', 'produtor'), 30, 85, 125);
-            const consumer = api.goroutine(L('consumer', 'consumidor'), 560, 85, 130);
+            const producer = api.box(L('producer', 'produtor'), 30, 85, 125);
+            const consumer = api.box(L('consumer', 'consumidor'), 560, 85, 130);
             const ch = api.channel('ch := make(chan int, 3)', 262, 90, 3);
             api.state(producer, 'running');
             api.state(consumer, 'idle', L('busy elsewhere', 'ocupado em outra coisa'));
@@ -101,7 +101,7 @@
 
             api.state(consumer, 'running', 'v := <-ch');
             const first = queue.shift();
-            await api.move(first, 600, 108, 420);
+            await api.move(first, 542, 108, 420);
             api.remove(first);
             await api.all(queue.map((t, i) => api.move(t, ch.slotXY(i).x, ch.slotXY(i).y, 300)));
             await api.say(L('consumer takes the oldest value (FIFO) — a slot frees up…', 'consumidor pega o valor mais antigo (FIFO) — um espaço libera…'));
@@ -114,15 +114,45 @@
         },
     },
 
+    /* ── directional channels ─────────────────────────────────────────── */
+    'channel-directions': {
+        height: 215,
+        async run(api) {
+            const produce = api.box('produce(ch)', 40, 60, 140);
+            const consume = api.box('consume(ch)', 540, 60, 140);
+            const ch = api.channel('ch := make(chan int)', 333, 65, 0);
+            await api.say(L('main creates a two-way channel, but each function receives a narrower view of it.', 'main cria um channel de mão dupla, mas cada função recebe uma visão mais restrita dele.'));
+
+            api.state(produce, 'running', 'ch chan<- int');
+            await api.say(L('produce takes chan<- int: it can only send.', 'produce recebe chan<- int: só pode enviar.'));
+            api.state(consume, 'running', 'ch <-chan int');
+            await api.say(L('consume takes <-chan int: it can only receive.', 'consume recebe <-chan int: só pode receber.'));
+            for (let v = 1; v <= 3; v++) {
+                const t = api.token(v, 197, 83);
+                await api.move(t, ch.center().x, ch.center().y, 350);
+                await api.move(t, 522, 83, 350);
+                await api.sleep(250);
+                api.remove(t);
+            }
+
+            const wrong = api.token('99', 522, 83, '#DC2626');
+            api.state(consume, 'killed', 'ch <- 99');
+            api.banner('invalid operation: cannot send to receive-only channel <-chan int');
+            await api.say(L('If consume tries to send, the code does not compile. The mistake never reaches a running program.', 'Se consume tentar enviar, o código não compila. O erro nunca chega a um programa em execução.'));
+            await api.sleep(600);
+            api.remove(wrong);
+        },
+    },
+
     /* ── close + range ────────────────────────────────────────────────── */
     'closing-and-range': {
         height: 200,
         async run(api) {
-            const producer = api.goroutine(L('producer', 'produtor'), 30, 85, 125);
-            const consumer = api.goroutine('for v := range ch', 545, 85, 150);
+            const producer = api.box(L('producer', 'produtor'), 30, 85, 125);
+            const consumer = api.box('for v := range ch', 545, 85, 150);
             const ch = api.channel('ch := make(chan int, 3)', 270, 90, 3);
             api.state(producer, 'running');
-            api.state(consumer, 'running', L('receiving', 'recebendo'));
+            api.state(consumer, 'idle', L('busy elsewhere', 'ocupado em outra coisa'));
             await api.say(L('The producer sends a few values, then closes the channel.', 'O produtor envia alguns valores e depois fecha o channel.'));
 
             const queue = [];
@@ -137,9 +167,10 @@
             api.state(producer, 'done', 'close(ch)');
             await api.say(L('close(ch) — no more sends allowed, but the buffered values are still there.', 'close(ch) — não são permitidos mais envios, mas os valores no buffer ainda estão lá.'));
 
+            api.state(consumer, 'running', L('receiving', 'recebendo'));
             while (queue.length) {
                 const t = queue.shift();
-                await api.move(t, 590, 108, 380);
+                await api.move(t, 527, 108, 380);
                 api.remove(t);
                 await api.all(queue.map((q, i) => api.move(q, ch.slotXY(i).x, ch.slotXY(i).y, 250)));
                 if (queue.length === 1) await api.say(L('range keeps receiving until the channel is drained…', 'range continua recebendo até o channel ser drenado…'), 300);
@@ -154,45 +185,55 @@
     select: {
         height: 265,
         async run(api) {
-            const p1 = api.goroutine(L('producer A', 'produtor A'), 30, 30, 125);
-            const p2 = api.goroutine(L('producer B', 'produtor B'), 30, 185, 125);
+            const p1 = api.box(L('producer A', 'produtor A'), 30, 30, 125);
+            const p2 = api.box(L('producer B', 'produtor B'), 30, 185, 125);
             const ch1 = api.channel('ch1', 300, 38, 0);
             const ch2 = api.channel('ch2', 300, 193, 0);
-            const main = api.goroutine('main — select', 530, 105, 150);
+            const main = api.box('main — select', 530, 105, 150);
             api.state(p1, 'running');
             api.state(p2, 'running');
             api.state(main, 'blocked', L('waiting on both', 'esperando os dois'));
             await api.say(L('select blocks on several channel operations at once and runs whichever is ready first.', 'select bloqueia em várias operações de channel ao mesmo tempo e executa a que ficar pronta primeiro.'));
 
             const t1 = api.token('a1', 180, 56);
+            api.state(p1, 'blocked', 'ch1 <- a1');
             await api.say(L('producer A sends first — the ch1 case wins this round.', 'produtor A envia primeiro — o case ch1 vence esta rodada.'), 400);
             await api.move(t1, ch1.center().x, ch1.center().y, 350);
-            await api.move(t1, 605, 128, 420);
+            await api.move(t1, 512, 128, 420);
             api.state(main, 'running', 'case <-ch1');
             await api.sleep(500);
             api.remove(t1);
+            api.state(p1, 'running');
             api.state(main, 'blocked', L('waiting on both', 'esperando os dois'));
 
             const t2 = api.token('b1', 180, 211, '#A9874E');
+            api.state(p2, 'blocked', 'ch2 <- b1');
             await api.say(L('Next iteration, producer B is ready — the ch2 case runs.', 'Na próxima iteração, o produtor B está pronto — o case ch2 executa.'), 400);
             await api.move(t2, ch2.center().x, ch2.center().y, 350);
-            await api.move(t2, 605, 128, 420);
+            await api.move(t2, 512, 128, 420);
             api.state(main, 'running', 'case <-ch2');
             await api.sleep(500);
             api.remove(t2);
+            api.state(p2, 'running');
 
             const t3 = api.token('a2', 180, 56);
             const t4 = api.token('b2', 180, 211, '#A9874E');
+            api.state(p1, 'blocked', 'ch1 <- a2');
+            api.state(p2, 'blocked', 'ch2 <- b2');
             api.state(main, 'blocked', L('waiting on both', 'esperando os dois'));
             await api.say(L('If several cases are ready at the same time, select picks one at random.', 'Se vários cases estiverem prontos ao mesmo tempo, select escolhe um aleatoriamente.'), 700);
             await api.all([api.move(t3, ch1.center().x, ch1.center().y, 350), api.move(t4, ch2.center().x, ch2.center().y, 350)]);
-            await api.move(t4, 605, 128, 420);
+            await api.move(t4, 512, 128, 420);
             api.state(main, 'running', L('case <-ch2 (random)', 'case <-ch2 (aleatório)'));
             await api.sleep(500);
             api.remove(t4);
-            await api.move(t3, 605, 128, 420);
+            api.state(p2, 'running');
+            api.state(main, 'running', L('next iteration', 'próxima iteração'));
+            await api.move(t3, 512, 128, 420);
             api.state(main, 'running', 'case <-ch1');
+            await api.sleep(500);
             api.remove(t3);
+            api.state(p1, 'running');
             await api.say(L('Random choice prevents one busy channel from starving the others.', 'A escolha aleatória evita que um channel ocupado deixe os outros em starvation.'));
         },
     },
@@ -201,16 +242,17 @@
     waitgroup: {
         height: 255,
         async run(api) {
-            const main = api.goroutine('main()', 40, 105);
+            const main = api.box('main()', 40, 105);
             api.state(main, 'running');
             const counter = api.label(L('WaitGroup counter: 0', 'Contador do WaitGroup: 0'), 285, 32, { size: 14, bold: true, color: 'brass' });
-            await api.say(L('wg.Add(3) — tell the WaitGroup how many goroutines to expect.', 'wg.Add(3) — diz ao WaitGroup quantas goroutines esperar.'));
             counter.text = L('WaitGroup counter: 3', 'Contador do WaitGroup: 3');
+            api.state(main, 'running', 'wg.Add(3)');
+            await api.say(L('wg.Add(3) — tell the WaitGroup how many goroutines to expect.', 'wg.Add(3) — diz ao WaitGroup quantas goroutines esperar.'));
             await api.sleep(400);
 
             const workers = [];
             for (let i = 0; i < 3; i++) {
-                const w = api.goroutine('worker(' + (i + 1) + ')', 470, 20 + i * 80);
+                const w = api.box('worker(' + (i + 1) + ')', 470, 20 + i * 80);
                 api.state(w, 'running');
                 workers.push(w);
             }
@@ -240,8 +282,8 @@
         async run(api) {
             const counter = api.label(L('counter = 0', 'counter = 0'), 360, 38, { size: 15, bold: true, color: 'text' });
             const lock = api.label(L('mutex: unlocked', 'mutex: destravado'), 360, 62, { size: 11.5, color: 'muted' });
-            const g1 = api.goroutine(L('goroutine A', 'goroutine A'), 70, 130);
-            const g2 = api.goroutine(L('goroutine B', 'goroutine B'), 510, 130);
+            const g1 = api.box(L('goroutine A', 'goroutine A'), 70, 130);
+            const g2 = api.box(L('goroutine B', 'goroutine B'), 510, 130);
             api.state(g1, 'running');
             api.state(g2, 'running');
             await api.say(L('Two goroutines both want to do counter++ — an unprotected read-modify-write.', 'Duas goroutines querem fazer counter++ — uma leitura-modificação-escrita desprotegida.'));
@@ -276,7 +318,7 @@
             const results = api.channel(L('results (cap 5)', 'results (cap 5)'), 510, 130, 5);
             const workers = [];
             for (let i = 0; i < 3; i++) {
-                const w = api.goroutine('worker(' + (i + 1) + ')', 300, 25 + i * 90);
+                const w = api.box('worker(' + (i + 1) + ')', 300, 25 + i * 90);
                 api.state(w, 'blocked', 'range jobs');
                 workers.push(w);
             }
@@ -289,38 +331,34 @@
                 await api.move(t, slot.x, slot.y, 220);
                 queue.push(t);
             }
-            await api.say(L('main queues five jobs. The workers pull them off as fast as they can.', 'main enfileira cinco jobs. Os workers os retiram o mais rápido que conseguem.'), 600);
+            api.closeChannel(jobs);
+            await api.say(L('main queues five jobs, then closes the channel. The jobs already inside can still be received.', 'main enfileira cinco jobs e depois fecha o channel. Os jobs que já estão nele ainda podem ser recebidos.'));
 
-            const resultQueue = [];
-            const workerYs = [48, 138, 228];
-            let done = 0;
-
-            const runWorker = async (wi, jobToken, delay) => {
-                api.state(workers[wi], 'running', L('processing ', 'processando ') + jobToken.value);
-                await api.move(jobToken, 280, workerYs[wi], 380);
-                await api.sleep(delay);
-                jobToken.value = jobToken.value.replace('j', 'r');
-                const slot = results.slotXY(resultQueue.length);
-                resultQueue.push(jobToken);
-                await api.move(jobToken, slot.x, slot.y, 380);
-                done++;
-                api.state(workers[wi], 'blocked', 'range jobs');
+            const finished = [];
+            const workMs = { j1: 1500, j2: 6500, j3: 1000, j4: 1300, j5: 1100 }; // j2 is the slow one
+            const runWorker = async (w, y) => {
+                while (queue.length) {
+                    const job = queue.shift();
+                    const name = job.value;
+                    queue.forEach((t, i) => api.move(t, jobs.slotXY(i).x, jobs.slotXY(i).y, 200).catch(() => {}));
+                    api.state(w, 'running', L('processing ', 'processando ') + name);
+                    await api.move(job, 280, y, 380);
+                    await api.sleep(workMs[name]);
+                    job.value = name.replace('j', 'r');
+                    const slot = results.slotXY(finished.length);
+                    finished.push(job);
+                    await api.move(job, slot.x, slot.y, 380);
+                }
+                api.state(w, 'done', L('jobs closed — exit', 'jobs fechado — sai'));
             };
+            const running = workers.map(async (w, i) => {
+                await api.sleep(i * 300);
+                await runWorker(w, [48, 138, 228][i]);
+            });
+            const caption = api.say(L('worker(2) got a slow job. The other two keep taking jobs — only one worker is tied up, not the whole pool.', 'worker(2) pegou um job lento. Os outros dois continuam pegando jobs — só um worker fica ocupado, não o pool inteiro.'));
+            await api.all([caption, ...running]);
 
-            // first wave: three workers grab the first three jobs concurrently
-            const wave1 = [runWorker(0, queue[0], 700), runWorker(1, queue[1], 1100), runWorker(2, queue[2], 500)];
-            queue.splice(0, 3);
-            await api.sleep(450);
-            await api.all(queue.map((t, i) => api.move(t, jobs.slotXY(i).x, jobs.slotXY(i).y, 250)));
-            await api.say(L('Jobs run concurrently — a slow job only ties up one worker, not the whole pool.', 'Os jobs rodam concorrentemente — um job lento ocupa apenas um worker, não o pool inteiro.'), 200);
-            await api.all(wave1);
-
-            const wave2 = [runWorker(2, queue[0], 600), runWorker(0, queue[1], 800)];
-            queue.splice(0, 2);
-            await api.all(wave2);
-
-            workers.forEach((w) => api.state(w, 'done', L('jobs closed — exit', 'jobs fechado — sai')));
-            await api.say(L('close(jobs) ends every worker’s range loop; five results are waiting in order of completion.', 'close(jobs) encerra o loop range de cada worker; cinco resultados estão esperando na ordem de conclusão.'));
+            await api.say(L('With jobs closed and empty, every worker’s range loop ends. The results are in order of completion, not of arrival.', 'Com jobs fechado e vazio, o loop range de cada worker termina. Os resultados estão na ordem de conclusão, não de chegada.'));
         },
     },
 
@@ -331,14 +369,14 @@
             const producers = [];
             const chans = [];
             for (let i = 0; i < 3; i++) {
-                const p = api.goroutine(L('source ', 'fonte ') + (i + 1), 25, 20 + i * 90, 115);
+                const p = api.box(L('source ', 'fonte ') + (i + 1), 25, 20 + i * 90, 115);
                 api.state(p, 'running');
                 producers.push(p);
                 chans.push(api.channel('ch' + (i + 1), 215, 28 + i * 90, 0));
             }
-            const merge = api.goroutine('merge()', 350, 110, 120);
+            const merge = api.box('merge()', 350, 110, 120);
             const out = api.channel('out', 525, 118, 0);
-            const main = api.goroutine('main', 615, 110, 90);
+            const main = api.box('main', 615, 110, 90);
             api.state(merge, 'running');
             api.state(main, 'running', 'range out');
             await api.say(L('Three sources each produce on their own channel — fan-in merges them into one stream.', 'Três fontes produzem cada uma em seu próprio channel — fan-in as une em um único fluxo.'));
@@ -350,16 +388,17 @@
                 const t = api.token('v' + (k + 1), 165, 46 + i * 90, colors[i]);
                 const c = chans[i].center();
                 await api.move(t, c.x, c.y, 300);
-                await api.move(t, 410, 133, 300);
+                await api.move(t, 334, 133, 300);
                 const o = out.center();
                 await api.move(t, o.x, o.y, 260);
-                await api.move(t, 660, 133, 260);
+                await api.move(t, 597, 133, 260);
                 api.remove(t);
                 if (k === 1) await api.say(L('merge() runs one forwarding goroutine per source, all sending to the same out channel.', 'merge() roda uma goroutine encaminhadora por fonte, todas enviando para o mesmo channel out.'), 300);
             }
 
             producers.forEach((p, i) => {
                 api.state(p, 'done', 'close(ch' + (i + 1) + ')');
+                api.closeChannel(chans[i]);
             });
             await api.say(L('When every source closes its channel, the forwarders finish…', 'Quando cada fonte fecha seu channel, os encaminhadores terminam…'), 900);
             api.state(merge, 'done', 'close(out)');
@@ -373,32 +412,53 @@
     pipelines: {
         height: 200,
         async run(api) {
-            const gen = api.goroutine('generate', 15, 80, 110);
+            const gen = api.box('generate', 15, 80, 110);
             const ch1 = api.channel('nums', 165, 85, 0);
-            const sq = api.goroutine('square', 260, 80, 115);
+            const sq = api.box('square', 260, 80, 115);
             const ch2 = api.channel('squares', 415, 85, 0);
-            const sink = api.goroutine(L('main — print', 'main — print'), 510, 80, 130);
+            const sink = api.box(L('main — print', 'main — print'), 510, 80, 130);
             api.state(gen, 'running');
             api.state(sq, 'running');
             api.state(sink, 'running');
             await api.say(L('A pipeline: each stage receives from upstream, transforms, and sends downstream.', 'Um pipeline: cada estágio recebe de quem está antes, transforma, e envia para quem está depois.'));
 
+            // a value waits at `ready` until the next stage receives it
             const values = [2, 3, 4];
-            for (let i = 0; i < values.length; i++) {
-                const v = values[i];
-                const t = api.token(v, 110, 103);
+            const generate = (v) => {
+                api.state(gen, 'blocked', 'nums <- ' + v);
+                return api.token(v, 142, 103);
+            };
+            const toSquare = async (t) => {
                 await api.move(t, ch1.center().x, ch1.center().y, 300);
-                await api.move(t, 317, 103, 300);
-                if (i === 0) await api.say(L('Stages run concurrently: while square works on 2, generate is already sending 3.', 'Os estágios rodam concorrentemente: enquanto square trabalha no 2, generate já está enviando o 3.'), 200);
-                t.value = String(v * v);
-                await api.sleep(250);
+                await api.move(t, 317, 146, 300);
+                api.state(sq, 'running', t.value + ' × ' + t.value);
+            };
+            const toMain = async (t) => {
                 await api.move(t, ch2.center().x, ch2.center().y, 300);
-                await api.move(t, 575, 103, 300);
+                await api.move(t, 575, 146, 300);
+                api.state(sink, 'running', 'print ' + t.value);
+                await api.sleep(700);
                 api.remove(t);
+                api.state(sink, 'running');
+            };
+
+            let current = generate(values[0]);
+            await toSquare(current);
+            for (let i = 0; i < values.length; i++) {
+                const next = i + 1 < values.length ? generate(values[i + 1]) : null;
+                if (!next) {
+                    api.state(gen, 'done', 'close(nums)');
+                    api.closeChannel(ch1);
+                }
+                if (i === 0) await api.say(L('Stages run concurrently: while square works on 2, generate already has 3 ready to send.', 'Os estágios rodam concorrentemente: enquanto square trabalha no 2, generate já tem o 3 pronto para enviar.'));
+                else await api.sleep(900);
+                current.value = String(values[i] ** 2);
+                await api.sleep(400);
+                await api.all([toMain(current), next ? toSquare(next) : null]);
+                current = next;
             }
 
-            api.state(gen, 'done', 'close(nums)');
-            await api.say(L('generate closes its channel; square’s range ends, so it closes too…', 'generate fecha seu channel; o range de square termina, então ele também fecha…'), 900);
+            await api.say(L('generate has closed its channel, so square’s range ends and it closes too…', 'generate fechou seu channel, então o range de square termina e ele também fecha…'), 900);
             api.state(sq, 'done', 'close(squares)');
             api.closeChannel(ch2);
             api.state(sink, 'done', L('range exited', 'range encerrado'));
@@ -410,9 +470,9 @@
     'context-cancellation': {
         height: 250,
         async run(api) {
-            const main = api.goroutine('main()', 40, 100);
-            const w1 = api.goroutine('worker(1)', 470, 20, 150);
-            const w2 = api.goroutine('worker(2)', 470, 175, 150);
+            const main = api.box('main()', 40, 100);
+            const w1 = api.box('worker(1)', 470, 20, 150);
+            const w2 = api.box('worker(2)', 470, 175, 150);
             api.state(main, 'running');
             api.state(w1, 'running', 'select { <-ctx.Done() … }');
             api.state(w2, 'running', 'select { <-ctx.Done() … }');
@@ -423,7 +483,7 @@
             const s1 = api.token('✕', 175, 123, '#DC2626');
             const s2 = api.token('✕', 175, 123, '#DC2626');
             api.state(main, 'running', 'cancel()');
-            await api.all([api.move(s1, 540, 43, 600), api.move(s2, 540, 198, 600)]);
+            await api.all([api.move(s1, 452, 43, 600), api.move(s2, 452, 198, 600)]);
             api.remove(s1);
             api.remove(s2);
 
@@ -438,7 +498,7 @@
     'deadlocks-and-leaks': {
         height: 190,
         async run(api) {
-            const main = api.goroutine('main()', 50, 70);
+            const main = api.box('main()', 50, 70);
             const ch = api.channel('ch := make(chan int)', 350, 75, 0);
             api.state(main, 'running');
             await api.say(L('main sends on an unbuffered channel… but no other goroutine will ever receive.', 'main envia em um channel sem buffer… mas nenhuma outra goroutine jamais vai receber.'));
@@ -447,7 +507,7 @@
             api.state(main, 'blocked', L('ch <- 1 (forever)', 'ch <- 1 (para sempre)'));
             await api.say(L('The send blocks. And blocks. There is nothing left to run.', 'O envio bloqueia. E continua bloqueado. Não sobrou mais nada para rodar.'), 1400);
 
-            await api.say(L('The runtime detects that every goroutine is asleep and panics:', 'O runtime detecta que todas as goroutines estão dormindo e entra em panic:'), 600);
+            await api.say(L('The runtime detects that every goroutine is asleep and stops the program. recover() cannot catch this:', 'O runtime detecta que todas as goroutines estão dormindo e encerra o programa. recover() não captura isso:'), 600);
             api.banner('fatal error: all goroutines are asleep - deadlock!');
             api.state(main, 'killed', L('crashed', 'encerrou com falha'));
             await api.sleep(1800);
@@ -456,5 +516,5 @@
     },
     };
 
-    window.GO_ANIMATIONS = GO_ANIMATIONS;
+    window.TOPIC_ANIMATIONS = TOPIC_ANIMATIONS;
 })();

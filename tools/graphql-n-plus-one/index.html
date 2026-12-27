@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <title>GraphQL N+1 Visualizer - Felipe Sasso</title>
+        <meta name="description" content="See how many SQL queries a GraphQL query runs, on a timeline, with and without DataLoader batching." />
+        <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/graphql-n-plus-one/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/graphql-n-plus-one/" />
+        <meta property="og:title" content="GraphQL N+1 Visualizer - Felipe Sasso" />
+        <meta property="og:description" content="See how many SQL queries a GraphQL query runs, on a timeline, with and without DataLoader batching." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
+
+        <script>
+            (function () {
+                var stored = null;
+                try { stored = localStorage.getItem('theme'); } catch (e) { /* storage blocked */ }
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (stored === 'dark' || (stored !== 'light' && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+        </script>
+        <link rel="stylesheet" href="/tailwind.css" />
+        <link rel="stylesheet" href="/style.css" />
+        <link rel="stylesheet" href="/tools/shared/tool.css" />
+        <style>
+            .n1-legend i { width: 12px; height: 12px; border-radius: 3px; }
+            main h3 { font-size: 0.85rem; font-weight: 600; margin: 0 0 0.5rem; }
+            #naive-log, #loader-log { max-height: 20rem; }
+        </style>
+    </head>
+
+    <body class="bg-[var(--primary-bg)] text-[var(--text-primary)]">
+
+        <nav id="main-nav" class="sticky top-0 z-50 bg-[var(--secondary-bg)] border-b border-[var(--lang-button-bg)]">
+            <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14">
+                <a href="/" class="nav-brand shrink-0">Felipe Sasso</a>
+                <div class="hidden sm:flex items-center gap-6">
+                    <a href="/" class="nav-link" data-pt="Início">Home</a>
+                    <a href="/tools/" class="nav-link" data-pt="Ferramentas">Tools</a>
+                    <span class="text-sm font-medium text-[var(--accent-color)] border-b-2 border-[var(--accent-color)] pb-0.5" data-pt="Visualizador de N+1 em GraphQL">GraphQL N+1 Visualizer</span>
+                </div>
+                <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                    <a href="/tools/" class="sm:hidden nav-link text-sm" data-pt="Ferramentas">Tools</a>
+                    <button id="theme-toggle" class="lang-button" aria-label="Toggle dark mode" aria-pressed="false">
+                        <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+                        </svg>
+                        <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 hidden">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                        </svg>
+                    </button>
+                    <button
+                        id="lang-en"
+                        class="lang-button active"
+                        aria-pressed="true"
+                        aria-label="Switch to English"
+                    >EN</button>
+                    <button
+                        id="lang-pt"
+                        class="lang-button"
+                        aria-pressed="false"
+                        aria-label="Mudar para Português"
+                    >PT</button>
+                </div>
+            </div>
+        </nav>
+
+
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <main class="card p-6 md:p-10">
+                <p class="eyebrow mb-2" data-pt="Ferramentas">Tools</p>
+                <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-pt="Visualizador de N+1 em GraphQL">GraphQL N+1 Visualizer</h1>
+                <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-6 max-w-2xl" data-pt="Uma única query GraphQL pode executar centenas de consultas SQL. Escolha os campos e compare o trabalho do banco com e sem DataLoader.">One GraphQL query can run hundreds of SQL queries. Choose the fields and compare the database work with and without DataLoader.</p>
+                <div class="t-split"><div class="t-panel">
+                        <div class="t-stack"><div class="t-row" role="group" aria-label="Fields" data-pt-label="Campos"><label class="t-check"><input type="checkbox" id="f-author" checked /> <span data-pt="Autor do post">Post author</span></label><label class="t-check"><input type="checkbox" id="f-comments" checked /> <span data-pt="Comentários">Comments</span></label><label class="t-check"><input type="checkbox" id="f-cauthor" checked /> <span data-pt="Autor do comentário">Comment author</span></label></div>
+                        <pre id="query" class="t-code" tabindex="0"></pre></div>
+                        </div><div class="t-panel">
+                        <div class="t-controls">
+                            <label class="t-field"><span class="t-field-head"><span data-pt="Posts">Posts</span><output id="posts-out" for="posts"></output></span>
+                            <input type="range" id="posts" min="1" max="50" step="1" value="10" /></label>
+                            <label class="t-field"><span class="t-field-head"><span data-pt="Comentários por post">Comments per post</span><output id="comments-out" for="comments"></output></span>
+                            <input type="range" id="comments" min="1" max="20" step="1" value="5" /></label>
+                            <label class="t-field"><span class="t-field-head"><span data-pt="Usuários diferentes">Different users</span><output id="users-out" for="users"></output></span>
+                            <input type="range" id="users" min="1" max="100" step="1" value="20" /></label>
+                            <label class="t-field"><span class="t-field-head"><span data-pt="Conexões com o banco">Database connections</span><output id="connections-out" for="connections"></output></span>
+                            <input type="range" id="connections" min="1" max="20" step="1" value="10" /></label>
+                            <label class="t-field"><span class="t-field-head"><span data-pt="Tempo por consulta SQL">Time per SQL query</span><output id="latency-out" for="latency"></output></span>
+                            <input type="range" id="latency" min="1" max="50" step="1" value="5" /></label>
+                        </div>
+                        </div></div>
+                    <section class="t-section">
+                        <h2 data-pt="Resultado">Result</h2>
+                        <div class="t-stack"><dl class="t-stats" id="stats"></dl><p id="sum" class="t-note"></p></div>
+                    </section>
+                    <section class="t-section">
+                        <h2 data-pt="Linha do tempo">Timeline</h2>
+                        <p class="t-lead" data-pt="Cada linha é uma conexão com o banco e cada bloco é uma consulta SQL. As duas usam a mesma escala de tempo.">Each row is a database connection and each block is a SQL query. Both use the same time scale.</p>
+                        <div class="t-panel">
+                        <ul class="t-legend n1-legend"><li><i style="background:var(--series-1)"></i><span>posts</span></li><li><i style="background:var(--series-2)"></i><span data-pt="users (autores)">users (authors)</span></li><li><i style="background:var(--series-3)"></i><span>comments</span></li></ul>
+                        <div class="t-stack">
+                            <div><h3 data-pt="Uma consulta por campo">One query per field</h3><div id="naive" class="t-chart"></div></div>
+                            <div><h3 data-pt="Com DataLoader">With DataLoader</h3><div id="loader" class="t-chart"></div></div>
+                        </div>
+                        </div>
+                    </section>
+                    <section class="t-section">
+                        <h2 data-pt="SQL executado">SQL that runs</h2>
+                        <div class="t-split"><div><h3 data-pt="Uma consulta por campo">One query per field</h3><pre id="naive-log" class="t-code" tabindex="0"></pre></div><div><h3 data-pt="Com DataLoader">With DataLoader</h3><pre id="loader-log" class="t-code" tabindex="0"></pre></div></div>
+                    </section>
+                    <section class="t-section">
+                        <h2 data-pt="Como agrupar">How to batch</h2>
+                        <pre id="sample" class="t-code" tabindex="0"></pre>
+                        <div style="margin-top:0.75rem"><p class="t-note" data-pt="O DataLoader junta as chaves pedidas na mesma volta do event loop, envia todas em uma consulta e guarda os resultados até o fim daquela requisição. O exemplo é JavaScript com o pacote dataloader; a mesma ideia existe em outras linguagens.">DataLoader collects the keys asked for in the same turn of the event loop, sends them in one query, and remembers the results for the rest of that request. The example is JavaScript with the dataloader package; the same idea exists in other languages.</p><p class="t-note" data-pt="A simulação dá a mesma duração a toda consulta SQL. Na prática, uma consulta com uma lista IN longa demora um pouco mais que uma que lê uma só linha.">The simulation gives every SQL query the same duration. In practice a query with a long IN list takes somewhat longer than one that reads a single row.</p></div>
+                    </section>
+            </main>
+
+            <footer class="text-center py-8 text-xs sm:text-sm text-[var(--text-secondary)]">
+                <p>&copy; <span id="currentYear"></span> Felipe Coral Sasso. <span data-pt="Todos os direitos reservados.">All rights reserved.</span></p>
+            </footer>
+        </div>
+
+        <script src="/tools/shared/tool.js"></script>
+        <script src="model.js"></script>
+        <script src="app.js"></script>
+    </body>
+</html>

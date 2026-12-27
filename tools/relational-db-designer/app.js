@@ -47,6 +47,8 @@
             editorEmptyHint: 'Click a table on the canvas to edit it.',
             missingTablesArray: 'Missing tables array',
             couldNotLoadSchema: (msg) => 'Could not load schema: ' + msg,
+            noTablesForApi: 'Add at least one table first.',
+            couldNotOpenApi: 'Could not open the API Designer. Your browser may be blocking new tabs or site storage.',
             newTableName: 'new_table',
             newColumnNamePrefix: 'column_',
         },
@@ -76,6 +78,8 @@
             editorEmptyHint: 'Clique em uma tabela no canvas para editá-la.',
             missingTablesArray: 'Array de tabelas ausente',
             couldNotLoadSchema: (msg) => 'Não foi possível carregar o esquema: ' + msg,
+            noTablesForApi: 'Adicione pelo menos uma tabela antes.',
+            couldNotOpenApi: 'Não foi possível abrir o Designer de API. Seu navegador pode estar bloqueando novas abas ou o armazenamento do site.',
             newTableName: 'new_table',
             newColumnNamePrefix: 'column_',
         },
@@ -655,6 +659,19 @@
         a.download = 'schema.json';
         a.click();
         URL.revokeObjectURL(a.href);
+    });
+
+    // Hands the tables to the RESTful API Designer as starter resources. It opens
+    // in a new tab because the schema on this page is not saved anywhere.
+    document.getElementById('rdb-create-api').addEventListener('click', function () {
+        if (!S.tables.length) { alert(tr('noTablesForApi')); return; }
+        try {
+            localStorage.setItem('api-from-schema', JSON.stringify(schemaToApi(S.tables, currentLanguage)));
+        } catch (e) {
+            alert(tr('couldNotOpenApi'));
+            return;
+        }
+        if (!window.open('/tools/restful-api-designer/?from=schema', '_blank')) alert(tr('couldNotOpenApi'));
     });
 
     document.getElementById('rdb-import-json').addEventListener('click', function () {

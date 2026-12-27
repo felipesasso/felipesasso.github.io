@@ -1,17 +1,18 @@
-/* Go Concurrency — rendering logic
+/* Topic reference pages — rendering logic, shared by go-concurrency and
+   python-concurrency
    Renders the quick-access index table and one detail card per topic, with
    category filtering, copy-to-clipboard on code blocks, and a live canvas
-   animation per topic. Depends on GO_TOPICS / GO_CATEGORIES (data.js),
-   GO_ANIMATIONS (animations.js) and GoAnimEngine (engine.js).
+   animation per topic. Depends on TOPICS / TOPIC_CATEGORIES (data.js),
+   TOPIC_ANIMATIONS (animations.js) and AnimEngine (anim-engine.js).
 
    Translation: APP_TRANSLATIONS holds every hardcoded UI string (en/pt);
    t(key) looks one up for the current language with an English fallback.
    pick(item, field) returns item[field + '_pt'] when the current language
    is Portuguese and that field exists, else item[field] — used for every
-   GO_TOPICS / GO_CATEGORIES field that has a `_pt` sibling in data.js.
-   window.GC_I18N exposes the current language to engine.js / animations.js
+   TOPICS / TOPIC_CATEGORIES field that has a `_pt` sibling in data.js.
+   window.TOPICS_I18N exposes the current language to anim-engine.js / animations.js
    so the live canvas animations can render translated captions and labels.
-   window.gcSetLanguage(lang), called from index.html's language toggle,
+   window.topicsSetLanguage(lang), called from index.html's language toggle,
    switches the language and re-renders in place. */
 
 (function () {
@@ -21,7 +22,7 @@
 
     let activeCategory = 'All';
     let currentLanguage = 'en';
-    const scenes = new Map(); // topic id → GoAnimEngine.Scene
+    const scenes = new Map(); // topic id → AnimEngine.Scene
 
     const APP_TRANSLATIONS = {
         en: {
@@ -37,6 +38,7 @@
             backToIndex: '↑ Back to index',
             jumpTo: (name) => `Jump to ${name}`,
             animAriaLabel: (name) => `Animated diagram: ${name}`,
+            animHint: 'Swipe sideways to see the whole diagram.',
             pauseResumeAriaLabel: 'Pause or resume animation',
             restartAriaLabel: 'Restart animation',
             speedAriaLabel: 'Change animation speed',
@@ -61,6 +63,7 @@
             backToIndex: '↑ Voltar ao índice',
             jumpTo: (name) => `Ir para ${name}`,
             animAriaLabel: (name) => `Diagrama animado: ${name}`,
+            animHint: 'Deslize para o lado para ver o diagrama inteiro.',
             pauseResumeAriaLabel: 'Pausar ou retomar a animação',
             restartAriaLabel: 'Reiniciar animação',
             speedAriaLabel: 'Mudar a velocidade da animação',
@@ -109,6 +112,10 @@
         return item[field];
     }
 
+    function lowerFirst(str) {
+        return str.charAt(0).toLowerCase() + str.slice(1);
+    }
+
     function escapeHtml(str) {
         return str
             .replace(/&/g, '&amp;')
@@ -118,14 +125,14 @@
     }
 
     function categoryLabel(category) {
-        if (currentLanguage === 'pt' && typeof GO_CATEGORIES_PT !== 'undefined' && GO_CATEGORIES_PT[category] !== undefined) {
-            return GO_CATEGORIES_PT[category];
+        if (currentLanguage === 'pt' && typeof TOPIC_CATEGORIES_PT !== 'undefined' && TOPIC_CATEGORIES_PT[category] !== undefined) {
+            return TOPIC_CATEGORIES_PT[category];
         }
         return category;
     }
 
     function badge(category) {
-        return `<span class="goc-badge goc-badge--${GO_CATEGORIES[category]}">${escapeHtml(categoryLabel(category))}</span>`;
+        return `<span class="goc-badge goc-badge--${TOPIC_CATEGORIES[category]}">${escapeHtml(categoryLabel(category))}</span>`;
     }
 
     function complexityLabel(level) {
@@ -145,17 +152,17 @@
 
     function visibleTopics() {
         return activeCategory === 'All'
-            ? GO_TOPICS
-            : GO_TOPICS.filter((t) => t.category === activeCategory);
+            ? TOPICS
+            : TOPICS.filter((t) => t.category === activeCategory);
     }
 
     function renderFilters() {
-        const categories = ['All', ...Object.keys(GO_CATEGORIES)];
+        const categories = ['All', ...Object.keys(TOPIC_CATEGORIES)];
         filters.innerHTML = categories
             .map(
                 (cat) => `
                     <button class="goc-filter ${cat === activeCategory ? 'active' : ''}" data-category="${cat}">
-                        ${escapeHtml(cat === 'All' ? t('allLabel') : categoryLabel(cat))}${cat === 'All' ? ` (${GO_TOPICS.length})` : ''}
+                        ${escapeHtml(cat === 'All' ? t('allLabel') : categoryLabel(cat))}${cat === 'All' ? ` (${TOPICS.length})` : ''}
                     </button>`
             )
             .join('');
@@ -176,12 +183,13 @@
     }
 
     function animBlock(topic) {
-        if (!GO_ANIMATIONS[topic.id]) return '';
+        if (!TOPIC_ANIMATIONS[topic.id]) return '';
         return `
             <div class="goc-block">
                 <h3>${escapeHtml(t('watchItRun'))}</h3>
                 <div class="goc-anim" data-anim="${topic.id}">
                     <div class="goc-anim-canvas"><canvas role="img" aria-label="${escapeHtml(t('animAriaLabel')(pick(topic, 'name')))}"></canvas></div>
+                    <p class="goc-anim-hint">${escapeHtml(t('animHint'))}</p>
                     <p class="goc-anim-caption" aria-live="polite"></p>
                     <div class="goc-anim-bar">
                         <button class="goc-anim-btn" data-action="toggle" aria-label="${escapeHtml(t('pauseResumeAriaLabel'))}">${escapeHtml(t('pause'))}</button>
@@ -203,7 +211,7 @@
                                 ${complexityDots(t.complexity)}
                             </div>
                             <h2 class="goc-topic-name">${escapeHtml(pick(t, 'name'))}</h2>
-                            <p class="goc-topic-when"><strong>${escapeHtml(APP_TRANSLATIONS[currentLanguage].whenToUseLabel)}:</strong> ${pick(t, 'whenToUse').toLowerCase()}.</p>
+                            <p class="goc-topic-when"><strong>${escapeHtml(APP_TRANSLATIONS[currentLanguage].whenToUseLabel)}:</strong> ${lowerFirst(pick(t, 'whenToUse'))}.</p>
                         </header>
 
                         <p class="goc-topic-summary">${pick(t, 'summary')}</p>
@@ -228,7 +236,7 @@
                                                 <span>${escapeHtml(APP_TRANSLATIONS[currentLanguage].copy)}</span>
                                             </button>
                                         </div>
-                                        <pre class="goc-code-block"><code>${escapeHtml(sample.code)}</code></pre>
+                                        <pre class="goc-code-block" tabindex="0"><code>${escapeHtml(sample.code)}</code></pre>
                                     </div>`
                             )
                             .join('')}
@@ -249,11 +257,11 @@
         scenes.clear();
         details.querySelectorAll('.goc-anim').forEach((el) => {
             const id = el.dataset.anim;
-            const def = GO_ANIMATIONS[id];
+            const def = TOPIC_ANIMATIONS[id];
             if (!def) return;
             scenes.set(
                 id,
-                new GoAnimEngine.Scene({
+                new AnimEngine.Scene({
                     canvas: el.querySelector('canvas'),
                     captionEl: el.querySelector('.goc-anim-caption'),
                     height: def.height,
@@ -321,7 +329,7 @@
 
         const btn = e.target.closest('.goc-copy-btn');
         if (!btn) return;
-        const topic = GO_TOPICS.find((t) => t.id === btn.dataset.topic);
+        const topic = TOPICS.find((t) => t.id === btn.dataset.topic);
         const sample = topic && topic.samples[Number(btn.dataset.sample)];
         if (!sample) return;
 
@@ -339,9 +347,9 @@
         });
     });
 
-    // Exposes the current language to engine.js / animations.js so the
+    // Exposes the current language to anim-engine.js / animations.js so the
     // live canvas animations can pick translated captions and labels.
-    window.GC_I18N = {
+    window.TOPICS_I18N = {
         get currentLanguage() {
             return currentLanguage;
         },
@@ -355,7 +363,7 @@
         if (target) target.scrollIntoView({ block: 'start' });
     }
 
-    window.gcSetLanguage = function (lang) {
+    window.topicsSetLanguage = function (lang) {
         currentLanguage = lang === 'pt' ? 'pt' : 'en';
         renderAll();
     };

@@ -6,16 +6,24 @@
     <url><loc>https://felipesasso.github.io/livros/</loc></url>
     <url><loc>https://felipesasso.github.io/lugares/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/</loc></url>
+    <url><loc>https://felipesasso.github.io/tools/ab-test-simulator/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/c4-text-to-diagram/</loc></url>
+    <url><loc>https://felipesasso.github.io/tools/cache-simulator/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/dependency-bloat-visualizer/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/design-pattern-decision-tree/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/eda-simulator/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/git-workflow/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/go-concurrency/</loc></url>
+    <url><loc>https://felipesasso.github.io/tools/graphql-n-plus-one/</loc></url>
+    <url><loc>https://felipesasso.github.io/tools/jwt-inspector/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/oauth-flow-simulator/</loc></url>
+    <url><loc>https://felipesasso.github.io/tools/python-concurrency/</loc></url>
+    <url><loc>https://felipesasso.github.io/tools/rag-simulator/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/rate-limiter-simulator/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/react-design-patterns/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/regex-playground/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/relational-db-designer/</loc></url>
     <url><loc>https://felipesasso.github.io/tools/restful-api-designer/</loc></url>
+    <url><loc>https://felipesasso.github.io/tools/retry-simulator/</loc></url>
+    <url><loc>https://felipesasso.github.io/tools/sql-index-explorer/</loc></url>
 </urlset>

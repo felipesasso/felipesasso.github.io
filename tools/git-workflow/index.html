@@ -55,7 +55,7 @@
             /* ── Layout: diagram + detail panel ────────────────────────────── */
             .gw-layout {
                 display: grid;
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
                 gap: 1.25rem;
                 align-items: start;
             }
@@ -191,6 +191,7 @@
                 border-radius: 0.85rem;
                 background-color: color-mix(in srgb, var(--secondary-bg) 70%, var(--primary-bg));
                 padding: 1.1rem 1.2rem 1.25rem;
+                scroll-margin-top: 4.5rem;
             }
             @media (min-width: 1024px) {
                 .gw-detail {
@@ -607,15 +608,15 @@
                 </p>
 
                 <div class="gw-branch-diagram-wrap">
-                    <svg class="gw-branch-diagram" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" data-translate-key="branchDiagramAriaLabel" aria-label="Diagram of a feature branch created from main, with two commits, then merged back into main as HEAD">
+                    <svg class="gw-branch-diagram" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img" data-translate-key="branchDiagramAriaLabel" aria-label="Diagram: a feature branch leaves main after commit C2 and gets commits C3 and C5, while main gets C4. A merge commit joins both, and HEAD points to it.">
                         <defs>
                             <marker id="gw-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
                                 <path class="gw-arrow-head" d="M0,0 L6,3 L0,6 Z" />
                             </marker>
                         </defs>
 
-                        <!-- main line before branch point -->
-                        <line class="gw-ln-main" x1="20" y1="60" x2="200" y2="60" />
+                        <!-- main line: it gets a commit of its own (C4), so the merge needs a merge commit -->
+                        <line class="gw-ln-main" x1="20" y1="60" x2="560" y2="60" />
                         <!-- main line after merge, with arrowhead -->
                         <line class="gw-ln-merge-out" x1="560" y1="60" x2="608" y2="60" marker-end="url(#gw-arrow)" />
                         <!-- diverge into feature -->
@@ -628,12 +629,13 @@
                         <!-- branch labels -->
                         <text class="gw-label-main" x="20" y="40" font-size="13">main</text>
                         <text class="gw-label-feature" x="262" y="135" font-size="13">feature</text>
-                        <text class="gw-label-accent" x="608" y="50" font-size="11" text-anchor="end">HEAD → main</text>
+                        <text class="gw-label-accent" x="560" y="22" font-size="11" text-anchor="middle">HEAD → main</text>
 
                         <!-- commits -->
                         <circle class="gw-dot" cx="60" cy="60" r="7" />
                         <circle class="gw-dot" cx="200" cy="60" r="7" />
                         <circle class="gw-dot gw-dot-feature" cx="320" cy="150" r="7" />
+                        <circle class="gw-dot" cx="380" cy="60" r="7" />
                         <circle class="gw-dot gw-dot-feature" cx="440" cy="150" r="7" />
                         <circle class="gw-dot gw-dot-merge" cx="560" cy="60" r="7" />
 
@@ -641,7 +643,8 @@
                         <text x="60" y="85" font-size="11" text-anchor="middle">C1</text>
                         <text x="200" y="85" font-size="11" text-anchor="middle">C2</text>
                         <text x="320" y="175" font-size="11" text-anchor="middle">C3</text>
-                        <text x="440" y="175" font-size="11" text-anchor="middle">C4</text>
+                        <text x="440" y="175" font-size="11" text-anchor="middle">C5</text>
+                        <text x="380" y="85" font-size="11" text-anchor="middle">C4</text>
                         <text class="gw-label-accent" x="560" y="40" font-size="11" text-anchor="middle" data-translate-key="mergeCommitLabel">Merge commit</text>
                     </svg>
                 </div>
@@ -739,7 +742,7 @@
                     branchesDesc:
                         'A branch is just a movable label pointing at a commit. The default branch (often called <code>main</code>) is your project\'s mainline. Creating a new branch lets you work on something — a feature, a fix — without touching <code>main</code> until it\'s ready, then merge it back in.',
 
-                    branchDiagramAriaLabel: 'Diagram of a feature branch created from main, with two commits, then merged back into main as HEAD',
+                    branchDiagramAriaLabel: 'Diagram: a feature branch leaves main after commit C2 and gets commits C3 and C5, while main gets C4. A merge commit joins both, and HEAD points to it.',
                     mergeCommitLabel: 'Merge commit',
 
                     glossaryEyebrow: 'Key terms',
@@ -786,7 +789,7 @@
                     branchesDesc:
                         'Uma branch é só um rótulo móvel apontando para um commit. A branch padrão (geralmente chamada <code>main</code>) é a linha principal do seu projeto. Criar uma nova branch permite trabalhar em algo — uma feature, uma correção — sem mexer na <code>main</code> até estar pronto, e então mesclar (merge) de volta.',
 
-                    branchDiagramAriaLabel: 'Diagrama de uma branch feature criada a partir da main, com dois commits, depois mesclada de volta na main como HEAD',
+                    branchDiagramAriaLabel: 'Diagrama: uma branch feature sai da main depois do commit C2 e recebe os commits C3 e C5, enquanto a main recebe o C4. Um commit de merge junta as duas, e o HEAD aponta para ele.',
                     mergeCommitLabel: 'Commit de merge',
 
                     glossaryEyebrow: 'Termos-chave',

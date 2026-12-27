@@ -1,16 +1,16 @@
 /* Go Concurrency — quick-reference content
-   GO_CATEGORIES maps category name → badge modifier class.
-   GO_TOPICS drives the index table and the detail cards; topics whose id
-   has an entry in GO_ANIMATIONS (animations.js) also get a live diagram.
+   TOPIC_CATEGORIES maps category name → badge modifier class.
+   TOPICS drives the index table and the detail cards; topics whose id
+   has an entry in TOPIC_ANIMATIONS (animations.js) also get a live diagram.
 
    Fields suffixed with `_pt` hold the Brazilian Portuguese translation of
    the field with the same name (or, for arrays, the same-index entries).
    Go code samples (`samples[].code`), keywords, identifiers, and the
-   `category` value itself (the key into GO_CATEGORIES) are left
-   untranslated since they're literal Go syntax / lookup keys; GO_CATEGORIES
+   `category` value itself (the key into TOPIC_CATEGORIES) are left
+   untranslated since they're literal Go syntax / lookup keys; TOPIC_CATEGORIES
    below has its own `_pt` map for the translated badge labels. */
 
-const GO_CATEGORIES = {
+const TOPIC_CATEGORIES = {
     Basics: 'basics',
     Channels: 'channels',
     Synchronization: 'sync',
@@ -18,7 +18,7 @@ const GO_CATEGORIES = {
     Pitfalls: 'pitfalls',
 };
 
-const GO_CATEGORIES_PT = {
+const TOPIC_CATEGORIES_PT = {
     Basics: 'Básicos',
     Channels: 'Channels',
     Synchronization: 'Sincronização',
@@ -26,7 +26,7 @@ const GO_CATEGORIES_PT = {
     Pitfalls: 'Armadilhas',
 };
 
-const GO_TOPICS = [
+const TOPICS = [
     {
         id: 'goroutines',
         name: 'Goroutines',
@@ -1010,18 +1010,18 @@ func main() {
         whenToUse: 'Know the failure modes before you debug one at 3am',
         whenToUse_pt: 'Conheça os modos de falha antes de precisar depurar um às 3 da manhã',
         summary:
-            'The two classic concurrency failures in Go are deadlocks — every goroutine blocked, which the runtime detects and turns into a panic — and goroutine leaks, where some goroutine blocks forever while the rest of the program moves on. Leaks are the sneakier of the two: nothing crashes, memory just creeps up as abandoned goroutines pile up. Almost all of both come from a channel operation whose partner never shows up.',
+            'The two classic concurrency failures in Go are deadlocks — every goroutine blocked, which the runtime detects and turns into a fatal error — and goroutine leaks, where some goroutine blocks forever while the rest of the program moves on. Leaks are the sneakier of the two: nothing crashes, memory just creeps up as abandoned goroutines pile up. Almost all of both come from a channel operation whose partner never shows up.',
         summary_pt:
-            'As duas falhas clássicas de concorrência em Go são deadlocks — todas as goroutines bloqueadas, o que o runtime detecta e transforma em panic — e vazamentos de goroutine, onde alguma goroutine bloqueia para sempre enquanto o resto do programa segue em frente. Vazamentos são os mais traiçoeiros dos dois: nada quebra, a memória simplesmente vai subindo conforme goroutines abandonadas se acumulam. Quase todos os casos de ambos vêm de uma operação de channel cujo parceiro nunca aparece.',
+            'As duas falhas clássicas de concorrência em Go são deadlocks — todas as goroutines bloqueadas, o que o runtime detecta e transforma em erro fatal — e vazamentos de goroutine, onde alguma goroutine bloqueia para sempre enquanto o resto do programa segue em frente. Vazamentos são os mais traiçoeiros dos dois: nada quebra, a memória simplesmente vai subindo conforme goroutines abandonadas se acumulam. Quase todos os casos de ambos vêm de uma operação de channel cujo parceiro nunca aparece.',
         howItWorks: [
-            'Deadlock: when every goroutine is blocked, the runtime panics with "fatal error: all goroutines are asleep - deadlock!" and dumps every goroutine\'s stack — read the dump, it names the exact line each goroutine is stuck on.',
+            'Deadlock: when every goroutine is blocked, the runtime stops the program with "fatal error: all goroutines are asleep - deadlock!" (recover cannot catch it) and dumps every goroutine\'s stack — read the dump, it names the exact line each goroutine is stuck on.',
             'The detector only fires when ALL goroutines are asleep. One stuck goroutine in a busy server is invisible to it — that\'s a leak, not a deadlock.',
             'Leak recipe #1: send on an unbuffered channel whose receiver gave up (timeout, early return).',
             'Leak recipe #2: range over a channel nobody ever closes.',
             'Diagnosis: runtime.NumGoroutine() for a quick count, pprof\'s goroutine profile (or net/http/pprof) for stacks, and goleak in tests to fail on leftovers.',
         ],
         howItWorks_pt: [
-            'Deadlock: quando todas as goroutines estão bloqueadas, o runtime causa panic com "fatal error: all goroutines are asleep - deadlock!" e despeja a stack de cada goroutine — leia o dump, ele indica exatamente em qual linha cada goroutine está travada.',
+            'Deadlock: quando todas as goroutines estão bloqueadas, o runtime encerra o programa com "fatal error: all goroutines are asleep - deadlock!" (recover não captura) e despeja a stack de cada goroutine — leia o dump, ele indica exatamente em qual linha cada goroutine está travada.',
             'O detector só dispara quando TODAS as goroutines estão dormindo. Uma única goroutine travada em um servidor ocupado é invisível para ele — isso é um vazamento, não um deadlock.',
             'Receita de vazamento nº 1: enviar em um channel sem buffer cujo receptor desistiu (timeout, retorno antecipado).',
             'Receita de vazamento nº 2: fazer range sobre um channel que ninguém nunca fecha.',
