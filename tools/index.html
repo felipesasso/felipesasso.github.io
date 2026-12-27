@@ -3,26 +3,75 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>Tools - Felipe Sasso</title>
-        <meta name="description" content="A growing collection of tools Felipe Coral Sasso has built, plus tools built by others that he finds genuinely useful." />
+        <meta name="description" content="Free browser tools for software engineers, built by Felipe Coral Sasso: diagram and schema designers, system simulators, and quick references." />
         <meta name="author" content="Felipe Coral Sasso" />
         <meta name="robots" content="index, follow" />
         <meta name="theme-color" content="#faf8f4" />
         <link rel="canonical" href="https://felipesasso.github.io/tools/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/" />
+        <meta property="og:title" content="Tools - Felipe Sasso" />
+        <meta property="og:description" content="Free browser tools for software engineers, built by Felipe Coral Sasso: diagram and schema designers, system simulators, and quick references." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
+
+        <script>
+            (function () {
+                var stored = null;
+                try { stored = localStorage.getItem('theme'); } catch (e) { /* storage blocked */ }
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (stored === 'dark' || (stored !== 'light' && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+        </script>
+        <!-- light and dark colours, shared with the tools -->
+        <link rel="stylesheet" href="/style.css" />
 
         <style>
             body {
                 margin: 0;
-                background: #faf8f4;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-                color: oklch(22% 0.01 85);
             }
             a.pf-link {
-                color: #2a6fd6;
+                color: var(--link-color);
                 text-decoration: none;
             }
             a.pf-link:hover {
                 text-decoration: underline;
+            }
+            a:focus-visible,
+            button:focus-visible {
+                outline: 2px solid var(--accent-color);
+                outline-offset: 2px;
+            }
+            .pf-page {
+                display: flex;
+                min-height: 100vh;
+                max-width: 1240px;
+                margin: 0 auto;
+                box-shadow: 0 0 0 1px var(--border);
+            }
+            .pf-aside {
+                box-sizing: border-box;
+                flex: 1 1 280px;
+                max-width: 340px;
+                min-width: 260px;
+                padding: clamp(32px, 5vw, 56px) clamp(24px, 4vw, 36px);
+                background: var(--lang-button-bg);
+                border-right: 1px solid var(--border);
+                display: flex;
+                flex-direction: column;
+                gap: 28px;
+            }
+            .pf-id {
+                display: flex;
+                flex-direction: column;
+                gap: 28px;
+                color: inherit;
+                text-decoration: none;
             }
             .pf-photo {
                 width: 112px;
@@ -32,25 +81,53 @@
                 display: block;
                 margin: 0 auto;
             }
-            .pf-page {
-                display: flex;
-                flex-wrap: wrap;
-                min-height: 100vh;
-                max-width: 1240px;
-                margin: 0 auto;
-                box-shadow: 0 0 0 1px oklch(90% 0.005 85);
+            .pf-name {
+                font-size: 26px;
+                font-weight: 700;
+                letter-spacing: -0.01em;
+                line-height: 1.15;
             }
-            .pf-aside {
-                box-sizing: border-box;
-                flex: 1 1 280px;
-                max-width: 340px;
-                min-width: 260px;
-                padding: clamp(32px, 5vw, 56px) clamp(24px, 4vw, 36px);
-                background: oklch(96% 0.008 85);
-                border-right: 1px solid oklch(90% 0.005 85);
+            .pf-role {
+                font-size: 14px;
+                color: var(--text-secondary);
+                margin-top: 6px;
+            }
+            .pf-bio {
+                font-size: 13.5px;
+                line-height: 1.6;
+                color: var(--lang-button-text);
+                margin: 0;
+            }
+            .pf-contact {
                 display: flex;
                 flex-direction: column;
-                gap: 28px;
+                gap: 8px;
+                font-size: 13px;
+            }
+            .pf-resume {
+                text-decoration: none;
+                text-align: center;
+                padding: 10px 18px;
+                background: var(--lang-button-active-bg);
+                color: var(--lang-button-active-text);
+                border-radius: 6px;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            .pf-nav {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                font-size: 12.5px;
+                border-top: 1px solid var(--border);
+                padding-top: 20px;
+            }
+            .pf-nav a.pf-link {
+                color: var(--lang-button-text);
+            }
+            .pf-nav-current {
+                color: var(--text-primary);
+                font-weight: 700;
             }
             .pf-main {
                 box-sizing: border-box;
@@ -58,88 +135,225 @@
                 padding: clamp(32px, 5vw, 56px) clamp(24px, 5vw, 48px);
                 display: flex;
                 flex-direction: column;
-                gap: 44px;
+                gap: 40px;
                 min-width: 0;
                 max-width: 900px;
+            }
+            .pf-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 12px;
             }
             .pf-eyebrow {
                 font-size: 12px;
                 font-weight: 700;
                 letter-spacing: 0.08em;
                 text-transform: uppercase;
-                color: oklch(52% 0.16 255);
-                margin-bottom: 20px;
+                color: var(--accent-color);
+                margin: 0;
             }
-            @media (max-width: 640px) {
-                .pf-aside {
-                    max-width: none;
-                    border-right: none;
-                    border-bottom: 1px solid oklch(90% 0.005 85);
-                }
+            .pf-intro {
+                font-size: 13.5px;
+                line-height: 1.6;
+                color: var(--lang-button-text);
+                margin: 16px 0 0;
             }
-            .pf-tag {
-                font-size: 11px;
-                padding: 3px 9px;
-                background: oklch(94% 0.03 255);
-                color: oklch(40% 0.14 255);
-                border-radius: 20px;
+            .pf-controls {
+                display: flex;
+                align-items: center;
+                gap: 8px;
             }
-            .pf-nav-current {
-                color: oklch(22% 0.01 85);
-                font-weight: 700;
-            }
-            .pf-lang-toggle {
+            .pf-toggle {
                 display: inline-flex;
-                border: 1px solid oklch(90% 0.005 85);
+                border: 1px solid var(--border);
                 border-radius: 20px;
                 overflow: hidden;
             }
-            .pf-lang-btn {
+            .pf-toggle button {
                 border: none;
                 background: transparent;
-                padding: 4px 12px;
-                font-size: 11px;
-                font-weight: 700;
+                padding: 0 14px;
+                min-height: 32px;
+                font: 700 11px var(--font-body);
                 letter-spacing: 0.03em;
-                color: oklch(45% 0.01 85);
+                color: var(--text-secondary);
                 cursor: pointer;
             }
-            .pf-lang-btn.active {
-                background: oklch(52% 0.16 255);
-                color: #fff;
+            .pf-toggle button.active {
+                background: var(--lang-button-active-bg);
+                color: var(--lang-button-active-text);
+            }
+            .pf-toggle button:focus-visible {
+                outline-offset: -4px;
+                border-radius: 20px;
+            }
+            .pf-toggle button.active:focus-visible {
+                outline-color: var(--lang-button-active-text);
+            }
+            .pf-toggle svg {
+                display: block;
+                width: 16px;
+                height: 16px;
+            }
+            html:not(.dark) .pf-toggle .icon-sun,
+            html.dark .pf-toggle .icon-moon {
+                display: none;
+            }
+            .pf-group-title {
+                font-size: 17px;
+                font-weight: 700;
+                letter-spacing: -0.01em;
+                margin: 0;
+            }
+            .pf-group-intro {
+                font-size: 13px;
+                line-height: 1.5;
+                color: var(--text-secondary);
+                margin: 4px 0 14px;
             }
             .pf-card-grid {
                 display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+                grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
                 gap: 16px;
             }
             .pf-card {
-                display: block;
-                padding: 20px;
-                border: 1px solid oklch(90% 0.005 85);
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                border: 1px solid var(--border);
                 border-radius: 10px;
                 text-decoration: none;
                 color: inherit;
-                background: #fff;
+                background: var(--secondary-bg);
                 transition: border-color 0.15s ease;
             }
             .pf-card:hover {
-                border-color: #2a6fd6;
+                border-color: var(--accent-color);
+            }
+            .pf-card-body {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                padding: 16px 18px 18px;
+                min-width: 0;
             }
             .pf-card h3 {
                 font-size: 15px;
                 font-weight: 700;
+                line-height: 1.3;
                 margin: 0 0 6px;
             }
             .pf-card p {
                 font-size: 13px;
-                line-height: 1.6;
-                color: oklch(38% 0.01 85);
-                margin: 0 0 10px;
+                line-height: 1.55;
+                color: var(--lang-button-text);
+                margin: 0 0 12px;
             }
-            .pf-card .pf-stack {
+            .pf-stack {
+                margin-top: auto;
                 font-size: 11.5px;
-                color: oklch(50% 0.01 85);
+                line-height: 1.5;
+                color: var(--text-secondary);
+            }
+
+            /* Card illustrations. Classes: a = accent, s = soft accent, w = warm,
+               o = outline, l = line, d = dashed line, t = placeholder text,
+               x = real text, ok / no = tick and cross. */
+            .pf-art {
+                display: block;
+                width: 100%;
+                background: var(--lang-button-bg);
+                border-bottom: 1px solid var(--border);
+                --art-line: color-mix(in srgb, var(--text-secondary) 65%, transparent);
+            }
+            .pf-art * { stroke-linecap: round; stroke-linejoin: round; }
+            .pf-art .a { fill: var(--accent-color); }
+            .pf-art .s { fill: var(--accent-soft); stroke: var(--accent-color); stroke-width: 1.5; }
+            .pf-art .w { fill: var(--brass); }
+            .pf-art .o { fill: var(--secondary-bg); stroke: var(--art-line); stroke-width: 1.5; }
+            .pf-art .l { fill: none; stroke: var(--art-line); stroke-width: 1.75; }
+            .pf-art .d { fill: none; stroke: var(--art-line); stroke-width: 1.25; stroke-dasharray: 2 4; }
+            .pf-art .t { fill: none; stroke: var(--art-line); stroke-width: 3; opacity: 0.6; }
+            .pf-art .ok { fill: none; stroke: var(--accent-color); stroke-width: 2.5; }
+            .pf-art .no { fill: none; stroke: var(--brass); stroke-width: 2.5; }
+            .pf-art .x { fill: var(--text-primary); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+            .pf-footer {
+                text-align: center;
+                padding: 24px;
+                font-size: 12px;
+                color: var(--text-secondary);
+            }
+
+            /* Below this width the sidebar no longer fits beside the cards, so it
+               becomes a short header. The bio, contacts and resume are on the home page. */
+            @media (max-width: 900px) {
+                .pf-page {
+                    flex-direction: column;
+                }
+                .pf-aside {
+                    flex: none;
+                    max-width: none;
+                    padding: 16px 24px 10px;
+                    border-right: none;
+                    border-bottom: 1px solid var(--border);
+                    gap: 8px;
+                }
+                .pf-id {
+                    flex-direction: row;
+                    align-items: center;
+                    gap: 12px;
+                }
+                .pf-photo {
+                    width: 44px;
+                    height: 44px;
+                    margin: 0;
+                }
+                .pf-name {
+                    font-size: 17px;
+                }
+                .pf-role {
+                    font-size: 13px;
+                    margin-top: 2px;
+                }
+                .pf-bio,
+                .pf-contact,
+                .pf-resume {
+                    display: none;
+                }
+                .pf-nav {
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                    gap: 0 16px;
+                    font-size: 13px;
+                    border-top: none;
+                    padding-top: 0;
+                }
+                .pf-nav > * {
+                    padding: 6px 0;
+                }
+                .pf-main {
+                    flex: 1 0 auto;
+                    max-width: none;
+                    padding-top: 24px;
+                    gap: 32px;
+                }
+            }
+            @media (max-width: 540px) {
+                .pf-card {
+                    flex-direction: row;
+                }
+                .pf-art {
+                    flex: none;
+                    width: 104px;
+                    border-bottom: none;
+                    border-right: 1px solid var(--border);
+                }
+                .pf-card-body {
+                    padding: 14px;
+                }
             }
         </style>
     </head>
@@ -148,154 +362,228 @@
         <div class="pf-page">
 
             <aside class="pf-aside">
-                <a href="/" style="text-decoration:none;color:inherit">
-                    <img class="pf-photo" src="../assets/headshot.jpeg" alt="Felipe Coral Sasso" />
+                <a class="pf-id" href="/">
+                    <img class="pf-photo" src="/assets/headshot.jpeg" alt="" />
+                    <div>
+                        <div class="pf-name">Felipe Coral Sasso</div>
+                        <div class="pf-role" data-pt="Engenheiro de Software">Software Engineer</div>
+                    </div>
                 </a>
-                <div>
-                    <div style="font-size:26px;font-weight:700;letter-spacing:-0.01em;line-height:1.15"><a href="/" style="color:inherit;text-decoration:none">Felipe Coral Sasso</a></div>
-                    <div style="font-size:14px;color:oklch(45% 0.01 85);margin-top:6px">Software Engineer</div>
-                </div>
-                <p style="font-size:13.5px;line-height:1.6;color:oklch(38% 0.01 85);margin:0">Full-stack engineer with 6+ years shipping production systems at enterprise scale — from consumer platforms reaching millions of users to national research infrastructure — using Python and React.</p>
-                <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+                <p class="pf-bio" data-pt="Engenheiro full-stack com mais de 6 anos entregando sistemas em produção em escala corporativa — de plataformas de consumo com milhões de usuários a infraestrutura nacional de pesquisa — usando Python e React.">Full-stack engineer with 6+ years shipping production systems at enterprise scale — from consumer platforms reaching millions of users to national research infrastructure — using Python and React.</p>
+                <div class="pf-contact">
                     <a class="pf-link" href="mailto:felipecsasso@gmail.com">felipecsasso@gmail.com</a>
                     <a class="pf-link" href="https://github.com/felipesasso" target="_blank" rel="noopener noreferrer">github.com/felipesasso</a>
                     <a class="pf-link" href="https://www.linkedin.com/in/felipecoralsasso/" target="_blank" rel="noopener noreferrer">linkedin.com/in/felipecoralsasso</a>
                 </div>
-                <a href="../assets/Felipe-Coral-Sasso-Resume.pdf" target="_blank" style="text-decoration:none;text-align:center;padding:10px 18px;background:oklch(52% 0.16 255);color:#fff;border-radius:6px;font-size:13px;font-weight:600">Download Resume</a>
-                <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:oklch(45% 0.01 85);border-top:1px solid oklch(90% 0.005 85);padding-top:20px">
-                    <a class="pf-link" style="color:oklch(38% 0.01 85)" href="/#exp">Experience</a>
-                    <a class="pf-link" style="color:oklch(38% 0.01 85)" href="/#edu">Education</a>
-                    <a class="pf-link" style="color:oklch(38% 0.01 85)" href="/work/">Selected Work</a>
-                    <a class="pf-link" style="color:oklch(38% 0.01 85)" href="/skills/">Skills</a>
-                    <a class="pf-link" style="color:oklch(38% 0.01 85)" href="/livros/">Reading</a>
-                    <a class="pf-link" style="color:oklch(38% 0.01 85)" href="/lugares/">Places</a>
-                    <span class="pf-nav-current">Tools</span>
-                </div>
+                <a class="pf-resume" href="/assets/Felipe-Coral-Sasso-Resume.pdf" target="_blank" data-pt="Baixar currículo">Download Resume</a>
+                <nav class="pf-nav">
+                    <a class="pf-link" href="/#exp" data-pt="Experiência">Experience</a>
+                    <a class="pf-link" href="/#edu" data-pt="Formação">Education</a>
+                    <a class="pf-link" href="/work/" data-pt="Projetos">Selected Work</a>
+                    <a class="pf-link" href="/skills/" data-pt="Habilidades">Skills</a>
+                    <a class="pf-link" href="/livros/" data-pt="Leituras">Reading</a>
+                    <a class="pf-link" href="/lugares/" data-pt="Lugares">Places</a>
+                    <span class="pf-nav-current" aria-current="page" data-pt="Ferramentas">Tools</span>
+                </nav>
             </aside>
 
             <main class="pf-main">
-                <section>
-                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-                        <div class="pf-eyebrow" data-translate-key="toolsTitle" style="margin-bottom:0">Tools</div>
-                        <div class="pf-lang-toggle">
-                            <button id="lang-en" class="pf-lang-btn active" aria-pressed="true" aria-label="Switch to English">EN</button>
-                            <button id="lang-pt" class="pf-lang-btn" aria-pressed="false" aria-label="Mudar para Português">PT</button>
+                <header>
+                    <div class="pf-head">
+                        <h1 class="pf-eyebrow" data-pt="Ferramentas">Tools</h1>
+                        <div class="pf-controls">
+                            <div class="pf-toggle">
+                                <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Dark mode" data-pt-label="Modo escuro">
+                                    <svg class="icon-moon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" /></svg>
+                                    <svg class="icon-sun" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" /></svg>
+                                </button>
+                            </div>
+                            <div class="pf-toggle">
+                                <button id="lang-en" type="button" class="active" aria-pressed="true" aria-label="Switch to English" lang="en">EN</button>
+                                <button id="lang-pt" type="button" aria-pressed="false" aria-label="Mudar para Português" lang="pt-BR">PT</button>
+                            </div>
                         </div>
                     </div>
-                    <p data-translate-key="toolsPageIntro" style="font-size:13.5px;line-height:1.6;color:oklch(38% 0.01 85);margin:16px 0 24px">
-                        A growing shelf of tools — some I've built myself, others I've stumbled on and genuinely love. Mostly small, practical things that make day-to-day engineering a little easier.
-                    </p>
+                    <p class="pf-intro" data-pt="Pequenas ferramentas que construí para projetar, simular e consultar assuntos do dia a dia da engenharia de software. Todas rodam no navegador, sem cadastro.">Small tools I've built for designing, simulating and looking things up in day-to-day software engineering. They all run in the browser, with no sign-up.</p>
+                </header>
 
-                    <div id="tools-grid" class="pf-card-grid"></div>
-                    <p id="tools-empty" data-translate-key="toolsEmpty" style="display:none;font-size:13px;color:oklch(45% 0.01 85);margin-top:8px">More on the way — check back soon.</p>
+                <!-- To add a tool, copy a card. English is the element text, Portuguese is data-pt. -->
+                <section aria-labelledby="group-1">
+                    <h2 class="pf-group-title" id="group-1" data-pt="Designers">Designers</h2>
+                    <p class="pf-group-intro" data-pt="Desenhe um modelo e exporte o resultado.">Draw a model, then export the result.</p>
+                    <div class="pf-card-grid">
+                        <a href="/tools/c4-text-to-diagram/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><circle class="w" cx="120" cy="14" r="7"/><path class="w" d="M107 36a13 12 0 0 1 26 0z"/><path class="l" d="M120 38V52M104 72 72 86M136 72l32 14"/><rect class="a" x="86" y="52" width="68" height="20" rx="4"/><rect class="s" x="36" y="86" width="68" height="16" rx="4"/><rect class="s" x="136" y="86" width="68" height="16" rx="4"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="C4 Texto-para-Diagrama">C4 Text-to-Diagram</h3>
+                                <p data-pt="Descreva uma arquitetura em texto simples e veja o diagrama C4 surgir enquanto digita.">Describe an architecture in plain text and see the C4 diagram render as you type.</p>
+                                <span class="pf-stack" data-pt="Arquitetura de Software · Modelo C4">Software Architecture · C4 Model</span>
+                            </div>
+                        </a>
+                        <a href="/tools/relational-db-designer/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><path class="l" d="M98 52h22v20h22"/><rect class="o" x="28" y="18" width="70" height="74" rx="4"/><path class="a" d="M28 34V22a4 4 0 0 1 4-4h62a4 4 0 0 1 4 4v12z"/><path class="t" d="M38 45h34M38 58h46M38 71h28M38 83h40"/><rect class="o" x="142" y="30" width="70" height="62" rx="4"/><path class="a" d="M142 46V34a4 4 0 0 1 4-4h62a4 4 0 0 1 4 4v12z"/><path class="t" d="M152 58h30M152 71h46M152 83h24"/><circle class="w" cx="98" cy="52" r="3.5"/><circle class="w" cx="142" cy="72" r="3.5"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Designer de Banco de Dados Relacional">Relational DB Designer</h3>
+                                <p data-pt="Organize tabelas, colunas e chaves estrangeiras em um canvas e exporte o SQL.">Lay out tables, columns and foreign keys on a canvas, then export the SQL.</p>
+                                <span class="pf-stack" data-pt="Bancos de Dados · SQL · Modelagem de Dados">Databases · SQL · Data Modeling</span>
+                            </div>
+                        </a>
+                        <a href="/tools/restful-api-designer/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><rect class="o" x="28" y="14" width="184" height="22" rx="4"/><rect class="a" x="34" y="19" width="38" height="12" rx="3"/><path class="t" d="M84 25h72"/><rect class="o" x="28" y="44" width="184" height="22" rx="4"/><rect class="w" x="34" y="49" width="38" height="12" rx="3"/><path class="t" d="M84 55h52"/><rect class="o" x="28" y="74" width="184" height="22" rx="4"/><rect class="s" x="34" y="79" width="38" height="12" rx="3"/><path class="t" d="M84 85h94"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Designer de API RESTful">RESTful API Designer</h3>
+                                <p data-pt="Defina recursos, métodos e formatos de resposta e exporte uma especificação OpenAPI 3.0.">Define resources, methods and response shapes, then export an OpenAPI 3.0 spec.</p>
+                                <span class="pf-stack" data-pt="REST · Design de API · OpenAPI">REST · API Design · OpenAPI</span>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+                <section aria-labelledby="group-2">
+                    <h2 class="pf-group-title" id="group-2" data-pt="Simuladores">Simulators</h2>
+                    <p class="pf-group-intro" data-pt="Mude as configurações e veja o sistema reagir.">Change the settings and watch the system respond.</p>
+                    <div class="pf-card-grid">
+                        <a href="/tools/eda-simulator/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><path class="l" d="M62 55h28M150 55h12M162 55l16-26M162 55l16 26"/><rect class="a" x="20" y="40" width="42" height="30" rx="4"/><rect class="o" x="90" y="38" width="60" height="34" rx="4"/><rect class="w" x="96" y="44" width="9" height="22" rx="2"/><rect class="w" x="109" y="44" width="9" height="22" rx="2"/><rect class="w" x="122" y="44" width="9" height="22" rx="2"/><rect class="s" x="178" y="14" width="42" height="28" rx="4"/><rect class="s" x="178" y="68" width="42" height="28" rx="4"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Simulador de Arquitetura Orientada a Eventos">Event-Driven Architecture Simulator</h3>
+                                <p data-pt="Conecte produtores, filas e consumidores e aumente a carga ou derrube um consumidor para ver as filas crescerem.">Connect producers, queues and consumers, then add load or crash a consumer to see backlogs form.</p>
+                                <span class="pf-stack" data-pt="Arquitetura de Software · Sistemas Distribuídos">Software Architecture · Distributed Systems</span>
+                            </div>
+                        </a>
+                        <a href="/tools/oauth-flow-simulator/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><path class="d" d="M50 28V102M120 28V102M190 28V102"/><rect class="s" x="28" y="10" width="44" height="16" rx="4"/><rect class="a" x="98" y="10" width="44" height="16" rx="4"/><rect class="s" x="168" y="10" width="44" height="16" rx="4"/><path class="l" d="M54 42h60l-5-4m5 4-5 4M124 58h60l-5-4m5 4-5 4M186 74h-60l5-4m-5 4 5 4M116 90H56l5-4m-5 4 5 4"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Simulador de Fluxos OAuth 2.0">OAuth 2.0 Flow Simulator</h3>
+                                <p data-pt="Percorra três fluxos OAuth e veja cada redirect, código e token trafegado.">Step through three OAuth flows and see each redirect, code and token on the wire.</p>
+                                <span class="pf-stack" data-pt="OAuth 2.0 · Segurança · Autenticação">OAuth 2.0 · Security · Authentication</span>
+                            </div>
+                        </a>
+                        <a href="/tools/rate-limiter-simulator/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><path class="l" d="M82 30l8 64h60l8-64"/><circle class="w" cx="120" cy="14" r="6"/><circle class="w" cx="102" cy="84" r="6"/><circle class="w" cx="120" cy="84" r="6"/><circle class="w" cx="138" cy="84" r="6"/><circle class="w" cx="111" cy="69" r="6"/><circle class="w" cx="129" cy="69" r="6"/><path class="l" d="M30 62h40l-6-5m6 5-6 5M170 62h40l-6-5m6 5-6 5"/><circle class="a" cx="26" cy="62" r="5"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Simulador de Rate Limiter (Token Bucket)">Token Bucket Rate Limiter Simulator</h3>
+                                <p data-pt="Defina a capacidade e a taxa de reposição, dispare requisições e veja quais passam ou recebem 429.">Set capacity and refill rate, fire requests, and see which are accepted or get a 429.</p>
+                                <span class="pf-stack" data-pt="Rate Limiting · APIs · Sistemas Distribuídos">Rate Limiting · APIs · Distributed Systems</span>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+                <section aria-labelledby="group-3">
+                    <h2 class="pf-group-title" id="group-3" data-pt="Referências">References</h2>
+                    <p class="pf-group-intro" data-pt="Explicações curtas para consulta.">Short explanations to look things up in.</p>
+                    <div class="pf-card-grid">
+                        <a href="/tools/react-design-patterns/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><path class="l" d="M120 32v12M70 54V44h100v10M70 76v8M46 90v-6h48v6"/><rect class="a" x="94" y="12" width="52" height="20" rx="4"/><rect class="s" x="46" y="54" width="48" height="22" rx="4"/><rect class="s" x="146" y="54" width="48" height="22" rx="4"/><rect class="w" x="30" y="90" width="32" height="12" rx="3"/><rect class="w" x="78" y="90" width="32" height="12" rx="3"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Padrões de Projeto em React">React Design Patterns</h3>
+                                <p data-pt="Padrões comuns de React, cada um com explicação, exemplo de código e armadilhas.">Common React patterns, each with an explanation, a code sample and its pitfalls.</p>
+                                <span class="pf-stack" data-pt="React · Padrões de Projeto · Frontend">React · Design Patterns · Frontend</span>
+                            </div>
+                        </a>
+                        <a href="/tools/go-concurrency/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><path class="l" d="M72 55h8M160 55h8"/><rect class="a" x="20" y="36" width="52" height="38" rx="4"/><rect class="s" x="168" y="36" width="52" height="38" rx="4"/><rect class="o" x="80" y="45" width="80" height="20" rx="10"/><circle class="w" cx="98" cy="55" r="5.5"/><circle class="w" cx="120" cy="55" r="5.5"/><circle class="w" cx="142" cy="55" r="5.5"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Concorrência em Go">Go Concurrency</h3>
+                                <p data-pt="Goroutines, channels, worker pools e context, com exemplos de código e animações.">Goroutines, channels, worker pools and context, with code samples and animations.</p>
+                                <span class="pf-stack" data-pt="Go · Concorrência · Channels">Go · Concurrency · Channels</span>
+                            </div>
+                        </a>
+                        <a href="/tools/git-workflow/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><path class="l" d="M24 78h192M66 78c18 0 14-44 34-44h42c20 0 16 44 34 44"/><circle class="a" cx="34" cy="78" r="6.5"/><circle class="a" cx="66" cy="78" r="6.5"/><circle class="a" cx="120" cy="78" r="6.5"/><circle class="a" cx="176" cy="78" r="6.5"/><circle class="a" cx="206" cy="78" r="6.5"/><circle class="w" cx="104" cy="34" r="6.5"/><circle class="w" cx="138" cy="34" r="6.5"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Mapa do Fluxo de Trabalho do Git">Git Workflow Map</h3>
+                                <p data-pt="Como o código vai do diretório de trabalho ao remoto, com glossário e lista de comandos.">How code moves from working directory to remote, with a glossary and command cheatsheet.</p>
+                                <span class="pf-stack" data-pt="Git · GitHub · Controle de Versão">Git · GitHub · Version Control</span>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+                <section aria-labelledby="group-4">
+                    <h2 class="pf-group-title" id="group-4" data-pt="Análise e decisões">Analysis and decisions</h2>
+                    <p class="pf-group-intro" data-pt="Traga seu problema, arquivo ou regex.">Bring your own problem, file or regex.</p>
+                    <div class="pf-card-grid">
+                        <a href="/tools/design-pattern-decision-tree/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><path class="l" d="M120 34 74 54M120 34l46 20M74 70 50 86M74 70l24 16M166 70l-24 16M166 70l24 16"/><path class="a" d="M120 8l22 13-22 13-22-13z"/><rect class="s" x="54" y="52" width="40" height="18" rx="4"/><rect class="s" x="146" y="52" width="40" height="18" rx="4"/><rect class="o" x="36" y="86" width="28" height="12" rx="3"/><rect class="w" x="84" y="86" width="28" height="12" rx="3"/><rect class="o" x="128" y="86" width="28" height="12" rx="3"/><rect class="o" x="176" y="86" width="28" height="12" rx="3"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Árvore de Decisão de Padrões de Projeto">Design Pattern Decision Tree</h3>
+                                <p data-pt="Responda a algumas perguntas e receba um padrão Gang of Four adequado, com a justificativa.">Answer a few questions and get a Gang of Four pattern that fits, with the reasoning.</p>
+                                <span class="pf-stack" data-pt="Padrões de Projeto · Arquitetura de Software">Design Patterns · Software Architecture</span>
+                            </div>
+                        </a>
+                        <a href="/tools/dependency-bloat-visualizer/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><rect class="a" x="28" y="12" width="84" height="86" rx="3"/><rect class="s" x="115" y="12" width="56" height="50" rx="3"/><rect class="w" x="174" y="12" width="38" height="50" rx="3"/><rect class="w" x="115" y="65" width="36" height="33" rx="3"/><rect class="s" x="154" y="65" width="28" height="33" rx="3"/><rect class="o" x="185" y="65" width="27" height="15" rx="3"/><rect class="o" x="185" y="83" width="27" height="15" rx="3"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Visualizador de Inchaço de Dependências">Dependency Bloat Visualizer</h3>
+                                <p data-pt="Solte um lockfile ou stats do bundler para explorar um treemap e achar pacotes duplicados.">Drop in a lockfile or bundler stats to explore a treemap and spot duplicated packages.</p>
+                                <span class="pf-stack" data-pt="JavaScript · npm · Desempenho">JavaScript · npm · Performance</span>
+                            </div>
+                        </a>
+                        <a href="/tools/regex-playground/" class="pf-card">
+                            <svg class="pf-art" viewBox="0 0 240 110" aria-hidden="true"><rect class="o" x="28" y="12" width="184" height="24" rx="4"/><text class="x" x="40" y="28" font-size="12">/^[a-z0-9_]+$/</text><path class="t" d="M56 54h70"/><path class="ok" d="M32 54l4 4 8-9"/><path class="t" d="M56 74h110"/><path class="no" d="M33 69l10 10m0-10-10 10"/><path class="t" d="M56 94h48"/><path class="ok" d="M32 94l4 4 8-9"/></svg>
+                            <div class="pf-card-body">
+                                <h3 data-pt="Playground de Regex com Regras de Segurança">Regex Playground with Security Rules</h3>
+                                <p data-pt="Teste uma regex de validação contra payloads de injeção conhecidos e veja o que passa.">Test a validation regex against known injection payloads and see what slips through.</p>
+                                <span class="pf-stack" data-pt="Segurança · Regex · Validação de Entrada">Security · Regex · Input Validation</span>
+                            </div>
+                        </a>
+                    </div>
                 </section>
             </main>
 
         </div>
 
-        <footer style="text-align:center;padding:24px;font-size:12px;color:oklch(45% 0.01 85)">
-            &copy; <span id="currentYear"></span> Felipe Coral Sasso. All rights reserved.
+        <footer class="pf-footer">
+            &copy; <span id="currentYear"></span> Felipe Coral Sasso. <span data-pt="Todos os direitos reservados.">All rights reserved.</span>
         </footer>
         <script>
+            const root = document.documentElement;
+            const themeToggle = document.getElementById('theme-toggle');
+            const langButtons = { en: document.getElementById('lang-en'), pt: document.getElementById('lang-pt') };
+            const titles = { en: document.title, pt: 'Ferramentas - Felipe Sasso' };
+
             document.getElementById('currentYear').textContent = new Date().getFullYear();
 
-            const translations = {
-                en: {
-                    toolsTitle: 'Tools',
-                    toolsPageIntro:
-                        "A growing shelf of tools — some I've built myself, others I've stumbled on and genuinely love. Mostly small, practical things that make day-to-day engineering a little easier.",
-                    toolsEmpty: 'More on the way — check back soon.',
-                },
-                pt: {
-                    toolsTitle: 'Ferramentas',
-                    toolsPageIntro:
-                        'Uma prateleira em crescimento de ferramentas — algumas que eu mesmo construí, outras que encontrei e realmente gosto. Coisas pequenas e práticas que tornam o dia a dia da engenharia um pouco mais fácil.',
-                    toolsEmpty: 'Mais em breve — volte para conferir.',
-                },
-            };
-
-            let currentLanguage = 'en';
-            let toolsList = null;
-
-            function setInitialLanguage() {
-                try {
-                    const saved = localStorage.getItem('language');
-                    if (saved === 'pt' || saved === 'en') {
-                        currentLanguage = saved;
-                        return;
-                    }
-                    const browserLang = navigator.language || navigator.userLanguage;
-                    currentLanguage = (browserLang && browserLang.toLowerCase().startsWith('pt')) ? 'pt' : 'en';
-                } catch (e) {
-                    currentLanguage = 'en';
-                }
+            // Storage throws when the browser blocks it; the page works without it.
+            function load(key) {
+                try { return localStorage.getItem(key); } catch (e) { return null; }
+            }
+            function save(key, value) {
+                try { localStorage.setItem(key, value); } catch (e) { /* not remembered */ }
             }
 
-            const grid = document.getElementById('tools-grid');
-            const empty = document.getElementById('tools-empty');
+            // The English text is in the HTML, so keep a copy before replacing it.
+            const texts = [...document.querySelectorAll('[data-pt]')].map((el) => ({ el, en: el.textContent, pt: el.dataset.pt }));
+            const themeLabel = { en: themeToggle.getAttribute('aria-label'), pt: themeToggle.dataset.ptLabel };
 
-            function renderToolCards() {
-                if (toolsList === null) return;
-
-                if (!Array.isArray(toolsList) || toolsList.length === 0) {
-                    empty.style.display = 'block';
-                    return;
-                }
-
-                empty.style.display = 'none';
-                const isPt = currentLanguage === 'pt';
-
-                grid.innerHTML = toolsList.map((tool) => {
-                    const name = (isPt && tool.name_pt) || tool.name;
-                    const description = (isPt && tool.description_pt) || tool.description;
-                    const tags = (isPt && tool.tags_pt) || tool.tags;
-                    return `
-                        <a href="${tool.url}" ${/^https?:\/\//.test(tool.url) ? 'target="_blank" rel="noopener noreferrer"' : ''} class="pf-card">
-                            <h3>${name}</h3>
-                            <p>${description}</p>
-                            ${Array.isArray(tags) && tags.length ? `<span class="pf-stack">${tags.join(' · ')}</span>` : ''}
-                        </a>
-                    `;
-                }).join('');
-            }
-
-            function switchLanguage(lang, persist = false) {
-                currentLanguage = lang;
-                if (persist) localStorage.setItem('language', lang);
-
-                document.querySelectorAll('[data-translate-key]').forEach((element) => {
-                    const key = element.dataset.translateKey;
-                    const translatedText = translations[lang][key] || translations.en[key];
-                    if (translatedText === undefined) return;
-                    element.textContent = translatedText;
+            function switchLanguage(lang) {
+                texts.forEach((t) => { t.el.textContent = t[lang]; });
+                themeToggle.setAttribute('aria-label', themeLabel[lang]);
+                root.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = titles[lang];
+                Object.entries(langButtons).forEach(([code, btn]) => {
+                    btn.classList.toggle('active', code === lang);
+                    btn.setAttribute('aria-pressed', String(code === lang));
                 });
-
-                renderToolCards();
-
-                const btnEn = document.getElementById('lang-en');
-                const btnPt = document.getElementById('lang-pt');
-                btnEn.classList.toggle('active', lang === 'en');
-                btnPt.classList.toggle('active', lang === 'pt');
-                btnEn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
-                btnPt.setAttribute('aria-pressed', lang === 'pt' ? 'true' : 'false');
             }
 
-            document.getElementById('lang-en').addEventListener('click', () => switchLanguage('en', true));
-            document.getElementById('lang-pt').addEventListener('click', () => switchLanguage('pt', true));
-
-            setInitialLanguage();
-            switchLanguage(currentLanguage);
-
-            fetch('tools.json')
-                .then((r) => r.json())
-                .then((tools) => {
-                    toolsList = Array.isArray(tools) ? tools : [];
-                    renderToolCards();
-                })
-                .catch(() => {
-                    toolsList = [];
-                    renderToolCards();
+            Object.entries(langButtons).forEach(([code, btn]) => {
+                btn.addEventListener('click', () => {
+                    switchLanguage(code);
+                    save('language', code);
                 });
+            });
+
+            const savedLanguage = load('language');
+            if (savedLanguage === 'pt' || (savedLanguage !== 'en' && (navigator.language || '').toLowerCase().startsWith('pt'))) {
+                switchLanguage('pt');
+            }
+
+            themeToggle.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+            themeToggle.addEventListener('click', () => {
+                const dark = root.classList.toggle('dark');
+                themeToggle.setAttribute('aria-pressed', String(dark));
+                save('theme', dark ? 'dark' : 'light');
+            });
         </script>
     </body>
 </html>

@@ -26,17 +26,17 @@
         const dark = document.documentElement.classList.contains('dark');
         const v = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
         paletteCache = {
-            text: v('--text-primary', '#26241E'),
-            muted: v('--text-secondary', '#5F5C4E'),
-            border: v('--border', '#E9E2D2'),
-            accent: v('--accent-color', '#4F6F52'),
-            brass: v('--brass', '#A9874E'),
+            text: v('--text-primary', '#1D1A15'),
+            muted: v('--text-secondary', '#58554F'),
+            border: v('--border', '#DFDEDA'),
+            accent: v('--accent-color', '#1467C2'),
+            brass: v('--brass', '#8A5C00'),
             surface: v('--secondary-bg', '#FFFFFF'),
-            running: dark ? '#8FB58A' : '#4F6F52',
+            running: dark ? '#7EB1F3' : '#1467C2',
             blocked: dark ? '#FCD34D' : '#C77E0A',
             killed: dark ? '#F87171' : '#DC2626',
             idle: dark ? '#8B8A7A' : '#9C9A88',
-            tokenText: dark ? '#16180F' : '#FFFFFF',
+            tokenText: dark ? '#13110F' : '#FFFFFF',
         };
         return paletteCache;
     }
@@ -289,7 +289,7 @@
             this.channels.forEach((ch) => this.drawChannel(ctx, ch, p));
             this.goroutines.forEach((g) => this.drawGoroutine(ctx, g, p));
             this.labels.forEach((l) => {
-                ctx.font = `${l.bold ? '600 ' : ''}${l.size}px Inter, system-ui, sans-serif`;
+                ctx.font = `${l.bold ? '600 ' : ''}${l.size}px system-ui, sans-serif`;
                 ctx.fillStyle = l.color === 'brass' ? p.brass : l.color === 'text' ? p.text : l.color === 'accent' ? p.accent : p.muted;
                 ctx.textAlign = l.align;
                 ctx.fillText(l.text, l.x, l.y);
@@ -308,10 +308,10 @@
             ctx.stroke();
 
             ctx.textAlign = 'center';
-            ctx.font = '600 13px Inter, system-ui, sans-serif';
+            ctx.font = '600 13px system-ui, sans-serif';
             ctx.fillStyle = g.state === 'done' || g.state === 'killed' ? p.muted : p.text;
             ctx.fillText(g.label, g.x + g.w / 2, g.y + 16);
-            ctx.font = '10.5px Inter, system-ui, sans-serif';
+            ctx.font = '10.5px system-ui, sans-serif';
             ctx.fillStyle = col;
             ctx.fillText(g.note || g.state, g.x + g.w / 2, g.y + 33);
         }
@@ -336,13 +336,13 @@
                     ctx.stroke();
                 }
             } else {
-                ctx.font = '13px Inter, system-ui, sans-serif';
+                ctx.font = '13px system-ui, sans-serif';
                 ctx.fillStyle = p.muted;
                 ctx.textAlign = 'center';
                 ctx.fillText('→', ch.x + ch.width / 2, ch.y + 18);
             }
 
-            ctx.font = '10.5px Inter, system-ui, sans-serif';
+            ctx.font = '10.5px system-ui, sans-serif';
             ctx.textAlign = 'left';
             ctx.fillStyle = p.muted;
             const label = ch.label + (ch.closed ? L('  · closed', '  · fechado') : '');
@@ -355,7 +355,7 @@
             ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
             ctx.fillStyle = t.color || p.accent;
             ctx.fill();
-            ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+            ctx.font = '600 10.5px system-ui, sans-serif';
             ctx.fillStyle = p.tokenText;
             ctx.textAlign = 'center';
             ctx.fillText(t.value, t.x, t.y + 0.5);

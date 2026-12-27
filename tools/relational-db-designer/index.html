@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>Relational DB Designer - Felipe Sasso</title>
         <meta name="description" content="Design relational database schemas visually — add tables, define columns with types and constraints, wire up foreign keys, and export a ready-to-run SQL DDL script." />
         <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/relational-db-designer/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/relational-db-designer/" />
+        <meta property="og:title" content="Relational DB Designer - Felipe Sasso" />
+        <meta property="og:description" content="Design relational database schemas visually — add tables, define columns with types and constraints, wire up foreign keys, and export a ready-to-run SQL DDL script." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
 
         <script>
             (function () {
@@ -19,9 +28,6 @@
         </script>
         <link rel="stylesheet" href="/tailwind.css" />
         <link rel="stylesheet" href="/style.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
         <style>
             /* ── canvas ─────────────────────────────────────────────────────── */
@@ -87,9 +93,10 @@
                 gap: 6px;
                 padding: 8px 10px 8px 12px;
                 background: var(--accent-color);
-                color: #fff;
+                color: var(--lang-button-active-text);
                 border-radius: 6px 6px 0 0;
                 cursor: grab;
+                touch-action: none; /* let touch drag the table instead of scrolling */
             }
 
             .rdb-table-head:active { cursor: grabbing; }
@@ -108,14 +115,14 @@
                 flex-shrink: 0;
                 background: none;
                 border: none;
-                color: rgba(255,255,255,0.7);
+                color: color-mix(in srgb, var(--lang-button-active-text) 85%, transparent);
                 font-size: 16px;
                 line-height: 1;
                 padding: 1px 3px;
                 border-radius: 3px;
                 cursor: pointer;
             }
-            .rdb-table-del:hover { color: #fff; background: rgba(255,255,255,0.18); }
+            .rdb-table-del:hover { color: var(--lang-button-active-text); background: color-mix(in srgb, var(--lang-button-active-text) 18%, transparent); }
 
             .rdb-col-row {
                 display: flex;
@@ -171,7 +178,7 @@
             /* ── layout ──────────────────────────────────────────────────────── */
             .rdb-layout {
                 display: grid;
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
                 gap: 1rem;
                 align-items: start;
             }
@@ -303,13 +310,13 @@
             .rdb-btn-primary {
                 background: var(--accent-color);
                 border-color: var(--accent-color);
-                color: #fff;
+                color: var(--lang-button-active-text);
                 font-weight: 600;
             }
             .rdb-btn-primary:hover {
                 background: color-mix(in srgb, var(--accent-color) 82%, black);
                 border-color: color-mix(in srgb, var(--accent-color) 82%, black);
-                color: #fff;
+                color: var(--lang-button-active-text);
             }
             .rdb-btn-danger:hover {
                 background: color-mix(in srgb, #ef4444 10%, var(--secondary-bg));
@@ -429,7 +436,7 @@
 
             <section class="card p-6 md:p-10 mb-4">
                 <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools</p>
-                <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-translate-key="pageTitle">Relational Database Designer</h1>
+                <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-translate-key="pageTitle">Relational DB Designer</h1>
                 <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl" data-translate-key="pageIntro">
                     Drag tables around the canvas, define columns with types and constraints, and draw foreign-key relationships by selecting a reference in the editor panel. When your schema is ready, export it as a SQL DDL script or save it as JSON to continue later.
                 </p>
@@ -544,7 +551,7 @@
                     portugueseLanguageTooltip: 'Mudar para Português',
 
                     eyebrow: 'Tools',
-                    pageTitle: 'Relational Database Designer',
+                    pageTitle: 'Relational DB Designer',
                     pageIntro:
                         'Drag tables around the canvas, define columns with types and constraints, and draw foreign-key relationships by selecting a reference in the editor panel. When your schema is ready, export it as a SQL DDL script or save it as JSON to continue later.',
 
@@ -610,6 +617,8 @@
 
             function switchLanguage(lang, persist = false) {
                 currentLanguage = lang;
+                document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = `${translations[lang].pageTitle} - Felipe Sasso`;
                 if (persist) localStorage.setItem('language', lang);
 
                 document.querySelectorAll('[data-translate-key]').forEach((element) => {

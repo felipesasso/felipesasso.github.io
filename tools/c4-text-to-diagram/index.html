@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>C4 Text-to-Diagram - Felipe Sasso</title>
         <meta name="description" content="Write your architecture as plain text — people, systems, containers and their relationships — and watch a C4 model diagram render live." />
         <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/c4-text-to-diagram/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/c4-text-to-diagram/" />
+        <meta property="og:title" content="C4 Text-to-Diagram - Felipe Sasso" />
+        <meta property="og:description" content="Write your architecture as plain text — people, systems, containers and their relationships — and watch a C4 model diagram render live." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
 
         <script>
             (function () {
@@ -19,9 +28,6 @@
         </script>
         <link rel="stylesheet" href="/tailwind.css" />
         <link rel="stylesheet" href="/style.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
         <style>
             .c4t-layout {
@@ -207,23 +213,23 @@
             .c4-box.kind-internal { fill: var(--accent-color); stroke: color-mix(in srgb, var(--accent-color) 65%, black); }
             .c4-box.kind-external { fill: var(--text-secondary); stroke: color-mix(in srgb, var(--text-secondary) 65%, black); }
             .c4-box { stroke-width: 1.25; }
-            .c4-person-glyph { fill: rgba(255, 255, 255, 0.92); }
+            .c4-person-glyph { fill: color-mix(in srgb, var(--lang-button-active-text) 92%, transparent); }
             .c4-box-name {
-                font-family: 'Inter', sans-serif;
+                font-family: var(--font-body);
                 font-size: 13px;
                 font-weight: 700;
-                fill: #ffffff;
+                fill: var(--lang-button-active-text);
             }
             .c4-box-meta {
-                font-family: 'Inter', sans-serif;
+                font-family: var(--font-body);
                 font-size: 10px;
                 letter-spacing: 0.03em;
-                fill: rgba(255, 255, 255, 0.82);
+                fill: color-mix(in srgb, var(--lang-button-active-text) 90%, transparent);
             }
             .c4-box-desc {
-                font-family: 'Inter', sans-serif;
+                font-family: var(--font-body);
                 font-size: 10.5px;
-                fill: rgba(255, 255, 255, 0.88);
+                fill: color-mix(in srgb, var(--lang-button-active-text) 92%, transparent);
             }
             .c4-boundary-box {
                 fill: none;
@@ -232,7 +238,7 @@
                 stroke-dasharray: 7 5;
             }
             .c4-boundary-label {
-                font-family: 'Inter', sans-serif;
+                font-family: var(--font-body);
                 font-size: 10.5px;
                 font-weight: 700;
                 letter-spacing: 0.08em;
@@ -251,7 +257,7 @@
                 stroke-width: 1;
             }
             .c4-rel-label {
-                font-family: 'Inter', sans-serif;
+                font-family: var(--font-body);
                 font-size: 10.5px;
                 fill: var(--text-primary);
             }
@@ -443,6 +449,8 @@ boundary "Name" {
 
             function switchLanguage(lang, persist = false) {
                 currentLanguage = lang;
+                document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = `${translations[lang].pageTitle} - Felipe Sasso`;
                 if (persist) localStorage.setItem('language', lang);
 
                 document.querySelectorAll('[data-translate-key]').forEach((element) => {

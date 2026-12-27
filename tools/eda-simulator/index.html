@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>Event-Driven Architecture Simulator - Felipe Sasso</title>
         <meta name="description" content="Drag producers, queues/topics and consumers onto a canvas, wire them together, and watch messages flow under load — including backlogs and consumer crashes." />
         <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/eda-simulator/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/eda-simulator/" />
+        <meta property="og:title" content="Event-Driven Architecture Simulator - Felipe Sasso" />
+        <meta property="og:description" content="Drag producers, queues/topics and consumers onto a canvas, wire them together, and watch messages flow under load — including backlogs and consumer crashes." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
 
         <script>
             (function () {
@@ -19,9 +28,6 @@
         </script>
         <link rel="stylesheet" href="/tailwind.css" />
         <link rel="stylesheet" href="/style.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
         <style>
             .eda-toolbar {
@@ -53,7 +59,7 @@
             }
             .eda-btn:hover:not(:disabled) {
                 color: var(--accent-color);
-                border-color: color-mix(in srgb, var(--brass) 55%, var(--border));
+                border-color: color-mix(in srgb, var(--accent-color) 55%, var(--border));
                 transform: translateY(-1px);
             }
             .eda-btn:disabled {
@@ -169,6 +175,7 @@
                 background-color: var(--secondary-bg);
                 box-shadow: var(--card-shadow);
                 cursor: grab;
+                touch-action: none; /* let touch drag the node instead of scrolling */
                 user-select: none;
                 transition: box-shadow 0.15s ease, border-color 0.15s ease;
             }
@@ -457,7 +464,7 @@
 
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <section class="card p-6 md:p-10">
-                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools · Built by me</p>
+                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools</p>
                 <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-translate-key="pageTitle">Event-Driven Architecture Simulator</h1>
                 <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-6 max-w-2xl" data-translate-key="pageIntro">
                     Build a small event-driven system out of producers, topics/queues and consumers, wire them together, then press play. Tune throughput, processing latency and failure rates — or simulate a consumer crash — and watch backlogs, drops and failures play out in real time.
@@ -558,7 +565,7 @@
                     englishLanguageTooltip: 'Switch to English',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Tools · Built by me',
+                    eyebrow: 'Tools',
                     pageTitle: 'Event-Driven Architecture Simulator',
                     pageIntro:
                         'Build a small event-driven system out of producers, topics/queues and consumers, wire them together, then press play. Tune throughput, processing latency and failure rates — or simulate a consumer crash — and watch backlogs, drops and failures play out in real time.',
@@ -588,7 +595,7 @@
                     englishLanguageTooltip: 'Mudar para Inglês',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Ferramentas · Feito por mim',
+                    eyebrow: 'Ferramentas',
                     pageTitle: 'Simulador de Arquitetura Orientada a Eventos',
                     pageIntro:
                         'Monte um pequeno sistema orientado a eventos com produtores, tópicos/filas e consumidores, conecte-os e aperte o play. Ajuste throughput, latência de processamento e taxas de falha — ou simule a queda de um consumidor — e acompanhe filas, descartes e falhas em tempo real.',
@@ -631,6 +638,8 @@
 
             function switchLanguage(lang, persist = false) {
                 currentLanguage = lang;
+                document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = `${translations[lang].pageTitle} - Felipe Sasso`;
                 if (persist) localStorage.setItem('language', lang);
 
                 document.querySelectorAll('[data-translate-key]').forEach((element) => {

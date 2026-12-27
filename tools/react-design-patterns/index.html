@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>React Design Patterns - Felipe Sasso</title>
         <meta name="description" content="A quick-reference guide to essential React design patterns — custom hooks, compound components, state reducer, provider, RSC and more — each with code samples, plain-English explanations and pitfalls." />
         <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/react-design-patterns/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/react-design-patterns/" />
+        <meta property="og:title" content="React Design Patterns - Felipe Sasso" />
+        <meta property="og:description" content="A quick-reference guide to essential React design patterns — custom hooks, compound components, state reducer, provider, RSC and more — each with code samples, plain-English explanations and pitfalls." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
 
         <script>
             (function () {
@@ -19,9 +28,6 @@
         </script>
         <link rel="stylesheet" href="/tailwind.css" />
         <link rel="stylesheet" href="/style.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
         <style>
             /* ── Category filter chips ── */
@@ -428,7 +434,7 @@
                     portugueseLanguageTooltip: 'Mudar para Português',
 
                     eyebrow: 'Ferramentas',
-                    pageTitle: 'Padrões de Design React',
+                    pageTitle: 'Padrões de Projeto em React',
                     pageIntro:
                         'Um guia de referência rápida para os padrões de React que vale a pena conhecer — para que serve cada um, quando usá-lo, e um exemplo de código funcional que você pode copiar. Use o índice para ir direto a um padrão, ou filtre por categoria.',
 
@@ -457,6 +463,8 @@
 
             function switchLanguage(lang, persist = false) {
                 currentLanguage = lang;
+                document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = `${translations[lang].pageTitle} - Felipe Sasso`;
                 if (persist) localStorage.setItem('language', lang);
 
                 document.querySelectorAll('[data-translate-key]').forEach((element) => {

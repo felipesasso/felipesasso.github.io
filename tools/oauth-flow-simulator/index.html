@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>OAuth 2.0 Flow Simulator - Felipe Sasso</title>
         <meta name="description" content="A visual state machine of the OAuth 2.0 Authorization Code, Implicit and Client Credentials flows — click through each step to see what the redirect URIs and tokens look like." />
         <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/oauth-flow-simulator/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/oauth-flow-simulator/" />
+        <meta property="og:title" content="OAuth 2.0 Flow Simulator - Felipe Sasso" />
+        <meta property="og:description" content="A visual state machine of the OAuth 2.0 Authorization Code, Implicit and Client Credentials flows — click through each step to see what the redirect URIs and tokens look like." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
 
         <script>
             (function () {
@@ -19,9 +28,6 @@
         </script>
         <link rel="stylesheet" href="/tailwind.css" />
         <link rel="stylesheet" href="/style.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
         <style>
             .ofs-tabs {
@@ -46,7 +52,7 @@
             }
             .ofs-tab:hover {
                 color: var(--accent-color);
-                border-color: color-mix(in srgb, var(--brass) 55%, var(--border));
+                border-color: color-mix(in srgb, var(--accent-color) 55%, var(--border));
             }
             .ofs-tab.is-active {
                 background-color: var(--accent-color);
@@ -102,7 +108,7 @@
             }
             .ofs-layout {
                 display: grid;
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
                 gap: 1.25rem;
                 align-items: start;
             }
@@ -134,7 +140,7 @@
             }
             .ofs-btn:hover:not(:disabled) {
                 color: var(--accent-color);
-                border-color: color-mix(in srgb, var(--brass) 55%, var(--border));
+                border-color: color-mix(in srgb, var(--accent-color) 55%, var(--border));
                 transform: translateY(-1px);
             }
             .ofs-btn:disabled {
@@ -300,7 +306,7 @@
             }
             .ofs-step-row:hover .ofs-step-label {
                 color: var(--accent-color);
-                border-color: color-mix(in srgb, var(--brass) 55%, var(--border));
+                border-color: color-mix(in srgb, var(--accent-color) 55%, var(--border));
             }
             .ofs-step-row.is-active .ofs-arrow {
                 border-top-color: var(--accent-color);
@@ -495,7 +501,7 @@
 
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <section class="card p-6 md:p-10">
-                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools · Built by me</p>
+                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools</p>
                 <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-translate-key="pageTitle">OAuth 2.0 Flow Simulator</h1>
                 <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-6 max-w-2xl" data-translate-key="pageIntro">
                     A visual state machine for the three classic OAuth 2.0 flows — Authorization Code, Implicit and Client Credentials. Click through the steps (or click any arrow in the diagram) to see exactly what travels over the wire: the redirect URIs, the authorization codes and the tokens themselves.
@@ -575,7 +581,7 @@
                     englishLanguageTooltip: 'Switch to English',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Tools · Built by me',
+                    eyebrow: 'Tools',
                     pageTitle: 'OAuth 2.0 Flow Simulator',
                     pageIntro:
                         'A visual state machine for the three classic OAuth 2.0 flows — Authorization Code, Implicit and Client Credentials. Click through the steps (or click any arrow in the diagram) to see exactly what travels over the wire: the redirect URIs, the authorization codes and the tokens themselves.',
@@ -594,7 +600,7 @@
                     englishLanguageTooltip: 'Mudar para Inglês',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Ferramentas · Feito por mim',
+                    eyebrow: 'Ferramentas',
                     pageTitle: 'Simulador de Fluxos OAuth 2.0',
                     pageIntro:
                         'Uma máquina de estados visual para os três fluxos clássicos do OAuth 2.0 — Authorization Code, Implicit e Client Credentials. Clique nas etapas (ou em qualquer seta do diagrama) para ver exatamente o que trafega na rede: as redirect URIs, os códigos de autorização e os próprios tokens.',
@@ -626,6 +632,8 @@
 
             function switchLanguage(lang, persist = false) {
                 currentLanguage = lang;
+                document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = `${translations[lang].pageTitle} - Felipe Sasso`;
                 if (persist) localStorage.setItem('language', lang);
 
                 document.querySelectorAll('[data-translate-key]').forEach((element) => {
