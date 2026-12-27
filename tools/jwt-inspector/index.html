@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <title>JWT Inspector - Felipe Sasso</title>
+        <meta name="description" content="Decode a JSON Web Token in your browser, verify its signature and get warnings such as alg none or a missing expiry." />
+        <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/jwt-inspector/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/jwt-inspector/" />
+        <meta property="og:title" content="JWT Inspector - Felipe Sasso" />
+        <meta property="og:description" content="Decode a JSON Web Token in your browser, verify its signature and get warnings such as alg none or a missing expiry." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
+
+        <script>
+            (function () {
+                var stored = null;
+                try { stored = localStorage.getItem('theme'); } catch (e) { /* storage blocked */ }
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (stored === 'dark' || (stored !== 'light' && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+        </script>
+        <link rel="stylesheet" href="/tailwind.css" />
+        <link rel="stylesheet" href="/style.css" />
+        <link rel="stylesheet" href="/tools/shared/tool.css" />
+        <style>
+            .jwt-warnings { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+            main h3 { font-size: 0.85rem; font-weight: 600; margin: 0 0 0.5rem; }
+        </style>
+    </head>
+
+    <body class="bg-[var(--primary-bg)] text-[var(--text-primary)]">
+
+        <nav id="main-nav" class="sticky top-0 z-50 bg-[var(--secondary-bg)] border-b border-[var(--lang-button-bg)]">
+            <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14">
+                <a href="/" class="nav-brand shrink-0">Felipe Sasso</a>
+                <div class="hidden sm:flex items-center gap-6">
+                    <a href="/" class="nav-link" data-pt="Início">Home</a>
+                    <a href="/tools/" class="nav-link" data-pt="Ferramentas">Tools</a>
+                    <span class="text-sm font-medium text-[var(--accent-color)] border-b-2 border-[var(--accent-color)] pb-0.5" data-pt="Inspetor de JWT">JWT Inspector</span>
+                </div>
+                <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                    <a href="/tools/" class="sm:hidden nav-link text-sm" data-pt="Ferramentas">Tools</a>
+                    <button id="theme-toggle" class="lang-button" aria-label="Toggle dark mode" aria-pressed="false">
+                        <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+                        </svg>
+                        <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 hidden">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                        </svg>
+                    </button>
+                    <button
+                        id="lang-en"
+                        class="lang-button active"
+                        aria-pressed="true"
+                        aria-label="Switch to English"
+                    >EN</button>
+                    <button
+                        id="lang-pt"
+                        class="lang-button"
+                        aria-pressed="false"
+                        aria-label="Mudar para Português"
+                    >PT</button>
+                </div>
+            </div>
+        </nav>
+
+
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <main class="card p-6 md:p-10">
+                <p class="eyebrow mb-2" data-pt="Ferramentas">Tools</p>
+                <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-pt="Inspetor de JWT">JWT Inspector</h1>
+                <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-6 max-w-2xl" data-pt="Leia o conteúdo de um JSON Web Token, confira a assinatura e encontre problemas comuns de segurança.">Read what is inside a JSON Web Token, check its signature and find common security problems.</p>
+                <div class="t-panel">
+                        <div class="t-stack"><div class="t-row" id="examples"><span class="t-note" data-pt="Exemplos:">Examples:</span><button type="button" class="t-btn" data-example="good" data-pt="Bem formado">Well formed</button><button type="button" class="t-btn" data-example="none" data-pt="Sem assinatura">Not signed</button><button type="button" class="t-btn" data-example="risky" data-pt="Vários problemas">Several problems</button></div>
+                        <div><label class="t-field" for="token" style="margin-bottom:0.35rem" data-pt="Token">Token</label><textarea id="token" class="t-textarea t-mono" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="eyJhbGciOi…"></textarea></div>
+                        <div><label id="key-label" class="t-field" for="key" style="margin-bottom:0.35rem">Secret</label><textarea id="key" class="t-textarea t-mono" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+                        <p id="status" class="t-msg" role="status"></p></div>
+                        </div>
+                <div id="output" hidden>
+                    <section class="t-section">
+                        <h2 data-pt="Alertas">Warnings</h2>
+                        <ul id="warnings" class="jwt-warnings"></ul>
+                    </section>
+                    <section class="t-section">
+                        <h2 data-pt="Conteúdo">Contents</h2>
+                        <div class="t-scroll" tabindex="0"><table class="t-table"><tbody id="claims"></tbody></table></div>
+                    </section>
+                    <section class="t-section">
+                        <h2 data-pt="JSON decodificado">Decoded JSON</h2>
+                        <div class="t-split"><div><h3 data-pt="Cabeçalho">Header</h3><pre id="header" class="t-code wrap" tabindex="0"></pre></div><div><h3 data-pt="Conteúdo">Payload</h3><pre id="payload" class="t-code wrap" tabindex="0"></pre></div></div>
+                    </section>
+                </div>
+                    <section class="t-section">
+                        <h2 data-pt="Bom saber">Good to know</h2>
+                        <p class="t-note" data-pt="Decodificar, conferir e assinar os exemplos acontece nesta página: nada é enviado nem salvo. Ainda assim, um token de um sistema ativo funciona como uma senha, então prefira um expirado ou de teste, e nunca cole um segredo de produção em um site.">Decoding, checking and signing the examples all happen in this page: nothing is sent or saved. Even so, a token from a live system works like a password, so prefer an expired or test one, and never paste a production secret into a website.</p><p class="t-note" data-pt="Uma assinatura que confere só mostra que o token foi assinado com aquela chave e não mudou depois. O servidor também precisa definir quais algoritmos aceita e conferir exp, iss e aud. Estas verificações não substituem uma revisão de segurança.">A matching signature only shows that the token was signed with that key and not changed since. The server must also choose which algorithms it accepts, and check exp, iss and aud. These checks do not replace a security review.</p><p class="t-note" data-pt="Ele verifica os algoritmos HS, RS, PS e ES com 256, 384 ou 512 bits.">It verifies HS, RS, PS and ES algorithms with 256, 384 or 512 bits.</p>
+                    </section>
+            </main>
+
+            <footer class="text-center py-8 text-xs sm:text-sm text-[var(--text-secondary)]">
+                <p>&copy; <span id="currentYear"></span> Felipe Coral Sasso. <span data-pt="Todos os direitos reservados.">All rights reserved.</span></p>
+            </footer>
+        </div>
+
+        <script src="/tools/shared/tool.js"></script>
+        <script src="model.js"></script>
+        <script src="app.js"></script>
+    </body>
+</html>

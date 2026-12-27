@@ -112,7 +112,7 @@
         if (!branchList) return;
         branchList.innerHTML = GW_BRANCH_COMMANDS.map((c) => `
             <li class="gw-branch-cmd">
-                <code>${c.cmd}</code>
+                <code>${escapeHtml(c.cmd)}</code>
                 <span>${mdCode(pick(c, 'desc'))}</span>
             </li>
         `).join('');
@@ -138,7 +138,7 @@
                 <div class="gw-cheat-rows">
                     ${group.items.map((item) => `
                         <div class="gw-cheat-row">
-                            <code class="gw-cheat-cmd">${item.cmd}</code>
+                            <code class="gw-cheat-cmd">${escapeHtml(item.cmd)}</code>
                             <span class="gw-cheat-desc">${mdCode(pick(item, 'desc'))}</span>
                             <button class="gw-copy-btn" type="button" data-copy="${escapeHtml(item.cmd)}" aria-label="${t('copyAriaLabel')}">${t('copy')}</button>
                         </div>
@@ -156,12 +156,11 @@
     }
 
     clickable.forEach((el) => {
-        el.addEventListener('click', () => renderDetail(el.dataset.detail));
-        el.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                renderDetail(el.dataset.detail);
-            }
+        el.addEventListener('click', () => {
+            renderDetail(el.dataset.detail);
+            // On narrow screens the panel sits below the whole diagram, out of sight.
+            const box = detailEl.getBoundingClientRect();
+            if (box.top > window.innerHeight * 0.5) detailEl.scrollIntoView({ block: 'start' });
         });
     });
 

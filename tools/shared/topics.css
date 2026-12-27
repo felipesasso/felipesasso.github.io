@@ -1,0 +1,333 @@
+/* Topic reference pages (index table, detail cards, live animation).
+   Used by go-concurrency and python-concurrency. */
+
+/* ── Category filter chips ── */
+.goc-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+}
+.goc-filter {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background-color: var(--lang-button-bg);
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    padding: 0.35rem 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.goc-filter:hover:not(.active) {
+    color: var(--accent-color);
+    border-color: color-mix(in srgb, var(--accent-color) 40%, var(--border));
+}
+.goc-filter.active {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--lang-button-active-text);
+}
+
+/* ── Index table ── */
+.goc-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    background-color: color-mix(in srgb, var(--secondary-bg) 70%, var(--primary-bg));
+}
+.goc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+.goc-table th {
+    text-align: left;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--brass);
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+.goc-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    color: var(--text-secondary);
+}
+.goc-table tr:last-child td {
+    border-bottom: none;
+}
+.goc-row {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+.goc-row:hover,
+.goc-row:focus-visible {
+    background-color: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+    outline: none;
+}
+.goc-cell-name {
+    font-weight: 600;
+    color: var(--text-primary) !important;
+    white-space: nowrap;
+}
+.goc-cell-when {
+    min-width: 14rem;
+    line-height: 1.45;
+}
+
+/* ── Category badges ── */
+.goc-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.68rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    padding: 0.22rem 0.6rem;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+.goc-badge--basics   { color: #4F46E5; background-color: color-mix(in srgb, #4F46E5 12%, transparent); border-color: color-mix(in srgb, #4F46E5 25%, transparent); }
+.goc-badge--channels { color: #0F6B64; background-color: color-mix(in srgb, #0D9488 12%, transparent); border-color: color-mix(in srgb, #0D9488 25%, transparent); }
+.goc-badge--sync     { color: #7C3AED; background-color: color-mix(in srgb, #7C3AED 12%, transparent); border-color: color-mix(in srgb, #7C3AED 25%, transparent); }
+.goc-badge--patterns { color: #046C4E; background-color: color-mix(in srgb, #059669 12%, transparent); border-color: color-mix(in srgb, #059669 25%, transparent); }
+.goc-badge--pitfalls { color: #B91C1C; background-color: color-mix(in srgb, #DC2626 12%, transparent); border-color: color-mix(in srgb, #DC2626 25%, transparent); }
+html.dark .goc-badge--basics   { color: #A5B4FC; }
+html.dark .goc-badge--channels { color: #5EEAD4; }
+html.dark .goc-badge--sync     { color: #C4B5FD; }
+html.dark .goc-badge--patterns { color: #6EE7B7; }
+html.dark .goc-badge--pitfalls { color: #FCA5A5; }
+
+/* ── Complexity dots ── */
+.goc-complexity {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+.goc-dots {
+    display: inline-flex;
+    gap: 0.2rem;
+}
+.goc-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--text-secondary) 25%, transparent);
+}
+.goc-dot.is-filled {
+    background-color: var(--brass);
+}
+
+/* ── Topic detail cards ── */
+.goc-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+}
+.goc-topic {
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    background-color: color-mix(in srgb, var(--secondary-bg) 70%, var(--primary-bg));
+    padding: 1.5rem 1.5rem 1.25rem;
+    scroll-margin-top: 4.5rem;
+}
+@media (min-width: 640px) {
+    .goc-topic {
+        padding: 1.75rem 2rem 1.5rem;
+    }
+}
+.goc-topic-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+}
+.goc-topic-name {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.35rem;
+}
+@media (min-width: 640px) {
+    .goc-topic-name {
+        font-size: 1.65rem;
+    }
+}
+.goc-topic-when {
+    font-size: 0.82rem;
+    color: var(--brass);
+    margin-bottom: 0.9rem;
+}
+.goc-topic-when strong {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+}
+.goc-topic-summary {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    max-width: 46rem;
+    margin-bottom: 1.25rem;
+}
+.goc-block {
+    margin-bottom: 1.25rem;
+}
+.goc-block h3 {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-color);
+    margin-bottom: 0.5rem;
+}
+.goc-block ul {
+    list-style: disc;
+    padding-left: 1.2rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    max-width: 46rem;
+}
+.goc-watch-out h3 {
+    color: #92500A;
+}
+html.dark .goc-watch-out h3 {
+    color: #FCD34D;
+}
+
+/* ── Animations ── */
+.goc-anim {
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+    background-color: color-mix(in srgb, var(--primary-bg) 60%, var(--secondary-bg));
+    padding: 0.85rem 0.85rem 0.75rem;
+}
+.goc-anim-canvas {
+    overflow-x: auto;
+}
+.goc-anim-canvas canvas {
+    display: block;
+    width: 100%;
+}
+.goc-anim-hint {
+    display: none;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    margin: 0.4rem 0.15rem 0;
+}
+.goc-anim-canvas.is-scrollable + .goc-anim-hint {
+    display: block;
+}
+@media (max-width: 639px) {
+    .goc-anim {
+        margin-left: -0.75rem;
+        margin-right: -0.75rem;
+    }
+}
+.goc-anim-caption {
+    min-height: 2.5em;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin: 0.6rem 0.15rem 0.5rem;
+}
+.goc-anim-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.goc-anim-btn {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background-color: var(--lang-button-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    padding: 0.3rem 0.65rem;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+.goc-anim-btn:hover {
+    color: var(--accent-color);
+    border-color: color-mix(in srgb, var(--accent-color) 40%, var(--border));
+}
+
+/* ── Code blocks ── */
+.goc-code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+}
+.goc-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background-color: var(--lang-button-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    padding: 0.3rem 0.65rem;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+.goc-copy-btn:hover {
+    color: var(--accent-color);
+    border-color: color-mix(in srgb, var(--accent-color) 40%, var(--border));
+}
+.goc-copy-btn.copied {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+}
+.goc-copy-icon {
+    width: 0.85rem;
+    height: 0.85rem;
+}
+.goc-code-block {
+    margin: 0;
+    overflow-x: auto;
+    background-color: color-mix(in srgb, var(--primary-bg) 60%, var(--secondary-bg));
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+    padding: 1rem 1.1rem;
+}
+.goc-code-block code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    white-space: pre;
+}
+.goc-back-to-top {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+.goc-back-to-top:hover {
+    color: var(--accent-color);
+}

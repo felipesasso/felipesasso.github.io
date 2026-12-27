@@ -1,21 +1,22 @@
-/* Go Concurrency — animation engine
+/* Topic reference pages — animation engine
    A tiny canvas scene player. Scenes are async scripts driven by a virtual
    clock, so they can be paused, restarted and speed-shifted without the
-   script knowing. Entities are goroutine boxes, channel tracks, value
-   tokens and free-floating labels; captions render as HTML below the
+   script knowing. Entities are boxes (a goroutine, thread or task), channel
+   tracks, value tokens and free-floating labels; captions render as HTML below the
    canvas for readability and accessibility. */
 
 (function () {
     'use strict';
 
     const W = 720; // logical coordinate width; the canvas scales to fit its container
+    const MIN_WIDTH = 600; // below this the text is too small to read, so the container scrolls sideways
     const ABORT = Symbol('scene-aborted');
 
-    // Picks a Portuguese string when app.js has switched the language
-    // (window.GC_I18N.currentLanguage === 'pt'); used for the few
+    // Picks a Portuguese string when topics.js has switched the language
+    // (window.TOPICS_I18N.currentLanguage === 'pt'); used for the few
     // user-facing strings the engine itself draws (e.g. "closed").
     function L(en, pt) {
-        return (window.GC_I18N && window.GC_I18N.currentLanguage === 'pt') ? pt : en;
+        return (window.TOPICS_I18N && window.TOPICS_I18N.currentLanguage === 'pt') ? pt : en;
     }
 
     let paletteCache = null;
@@ -52,6 +53,20 @@
         return p.idle; // idle / done
     }
 
+    function stateName(state) {
+        return {
+            running: L('running', 'executando'),
+            blocked: L('blocked', 'bloqueado'),
+            done: L('done', 'concluído'),
+            idle: L('idle', 'ocioso'),
+        }[state] || state;
+    }
+
+    // How long a caption stays up, at a comfortable reading speed.
+    function readingTime(text) {
+        return 700 + text.length * 38;
+    }
+
     function ease(t) {
         return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     }
@@ -82,7 +97,7 @@
             this.destroyed = false;
             this.lastReal = null;
 
-            this.goroutines = [];
+            this.boxes = [];
             this.channels = [];
             this.tokens = [];
             this.labels = [];
@@ -106,7 +121,13 @@
         }
 
         resize() {
-            const cw = this.canvas.parentElement.clientWidth || W;
+            const parent = this.canvas.parentElement;
+            const room = parent.clientWidth || W;
+            const cw = Math.max(room, MIN_WIDTH);
+            const scrolls = cw > room;
+            parent.classList.toggle('is-scrollable', scrolls);
+            if (scrolls) parent.tabIndex = 0;
+            else parent.removeAttribute('tabindex');
             const dpr = window.devicePixelRatio || 1;
             this.scale = cw / W;
             this.dpr = dpr;
@@ -119,7 +140,7 @@
         restart() {
             this.gen++;
             const gen = this.gen;
-            this.goroutines = [];
+            this.boxes = [];
             this.channels = [];
             this.tokens = [];
             this.labels = [];
@@ -190,9 +211,9 @@
             const alive = () => gen === scene.gen && !scene.destroyed;
 
             const api = {
-                goroutine(label, x, y, w = 130) {
+                box(label, x, y, w = 130) {
                     const g = { label, x, y, w, h: 46, state: 'idle', note: '' };
-                    scene.goroutines.push(g);
+                    scene.boxes.push(g);
                     return g;
                 },
 
@@ -237,7 +258,7 @@
 
                 state(g, state, note) {
                     g.state = state;
-                    g.note = note !== undefined ? note : state;
+                    g.note = note !== undefined ? note : stateName(state);
                 },
 
                 remove(t) {
@@ -265,10 +286,11 @@
                     );
                 },
 
-                say(text, pause = 1100) {
+                // Waits long enough to read the caption, or `pause` if that is longer.
+                say(text, pause = 0) {
                     if (!alive()) return Promise.reject(ABORT);
                     if (scene.captionEl) scene.captionEl.textContent = text;
-                    return api.sleep(pause);
+                    return api.sleep(Math.max(pause, readingTime(text)));
                 },
 
                 all(promises) {
@@ -287,7 +309,7 @@
             ctx.textBaseline = 'middle';
 
             this.channels.forEach((ch) => this.drawChannel(ctx, ch, p));
-            this.goroutines.forEach((g) => this.drawGoroutine(ctx, g, p));
+            this.boxes.forEach((g) => this.drawBox(ctx, g, p));
             this.labels.forEach((l) => {
                 ctx.font = `${l.bold ? '600 ' : ''}${l.size}px system-ui, sans-serif`;
                 ctx.fillStyle = l.color === 'brass' ? p.brass : l.color === 'text' ? p.text : l.color === 'accent' ? p.accent : p.muted;
@@ -298,7 +320,7 @@
             if (this.banner) this.drawBanner(ctx, p);
         }
 
-        drawGoroutine(ctx, g, p) {
+        drawBox(ctx, g, p) {
             const col = stateColor(p, g.state);
             roundRect(ctx, g.x, g.y, g.w, g.h, 10);
             ctx.fillStyle = p.surface;
@@ -313,7 +335,7 @@
             ctx.fillText(g.label, g.x + g.w / 2, g.y + 16);
             ctx.font = '10.5px system-ui, sans-serif';
             ctx.fillStyle = col;
-            ctx.fillText(g.note || g.state, g.x + g.w / 2, g.y + 33);
+            ctx.fillText(g.note || stateName(g.state), g.x + g.w / 2, g.y + 33);
         }
 
         drawChannel(ctx, ch, p) {
@@ -377,5 +399,5 @@
         }
     }
 
-    window.GoAnimEngine = { Scene };
+    window.AnimEngine = { Scene };
 })();

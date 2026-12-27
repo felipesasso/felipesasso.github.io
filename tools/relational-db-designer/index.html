@@ -460,6 +460,10 @@
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5"><path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z"/><path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z"/></svg>
                     <span data-translate-key="exportJsonBtn">Export JSON</span>
                 </button>
+                <button id="rdb-create-api" class="rdb-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
+                    <span data-translate-key="createApiBtn">Create API</span>
+                </button>
                 <button id="rdb-import-json" class="rdb-btn">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5"><path d="M9.25 13.25a.75.75 0 0 0 1.5 0V4.636l2.955 3.129a.75.75 0 0 0 1.09-1.03l-4.25-4.5a.75.75 0 0 0-1.09 0l-4.25 4.5a.75.75 0 1 0 1.09 1.03L9.25 4.636v8.614Z"/><path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z"/></svg>
                     <span data-translate-key="importJsonBtn">Import JSON</span>
@@ -539,6 +543,7 @@
             });
         </script>
 
+        <script src="schema-to-api.js"></script>
         <script src="app.js"></script>
 
         <script>
@@ -559,6 +564,7 @@
                     loadSampleBtn: 'Load Sample',
                     exportSqlBtn: 'Export SQL',
                     exportJsonBtn: 'Export JSON',
+                    createApiBtn: 'Create API',
                     importJsonBtn: 'Import JSON',
                     clearAllBtn: 'Clear All',
 
@@ -586,6 +592,7 @@
                     loadSampleBtn: 'Carregar Exemplo',
                     exportSqlBtn: 'Exportar SQL',
                     exportJsonBtn: 'Exportar JSON',
+                    createApiBtn: 'Criar API',
                     importJsonBtn: 'Importar JSON',
                     clearAllBtn: 'Limpar Tudo',
 

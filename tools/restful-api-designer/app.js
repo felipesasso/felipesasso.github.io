@@ -923,7 +923,22 @@
         bindTree();
         bindEditor();
         bindToolbar();
-        render();
+        if (!loadFromSchema()) render();
+    }
+
+    // Resources sent by the "Create API" button of the Relational DB Designer.
+    function loadFromSchema() {
+        if (new URLSearchParams(location.search).get('from') !== 'schema') return false;
+        history.replaceState(null, '', location.pathname);
+        try {
+            const data = localStorage.getItem('api-from-schema');
+            localStorage.removeItem('api-from-schema');
+            if (!data) return false;
+            loadState(JSON.parse(data));
+            return true;
+        } catch (e) {
+            return false;
+        }
     }
 
     init();

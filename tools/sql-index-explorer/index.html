@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <title>SQL Index Explorer - Felipe Sasso</title>
+        <meta name="description" content="Build a composite SQL index and a query, and see why column order decides how many entries are read." />
+        <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/sql-index-explorer/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/sql-index-explorer/" />
+        <meta property="og:title" content="SQL Index Explorer - Felipe Sasso" />
+        <meta property="og:description" content="Build a composite SQL index and a query, and see why column order decides how many entries are read." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
+
+        <script>
+            (function () {
+                var stored = null;
+                try { stored = localStorage.getItem('theme'); } catch (e) { /* storage blocked */ }
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (stored === 'dark' || (stored !== 'light' && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+        </script>
+        <link rel="stylesheet" href="/tailwind.css" />
+        <link rel="stylesheet" href="/style.css" />
+        <link rel="stylesheet" href="/tools/shared/tool.css" />
+        <style>
+            .idx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+            .idx-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 0.85rem; }
+            .idx-list li:not(.t-note) { background: var(--secondary-bg); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.4rem 0.4rem 0.4rem 0.8rem; }
+            .idx-actions { display: flex; gap: 0.3rem; margin-left: auto; }
+            .idx-legend i { width: 12px; height: 12px; border-radius: 3px; }
+            .idx-strip svg { display: block; width: 100%; height: 34px; border-radius: 4px; }
+            #entries { white-space: nowrap; }
+        </style>
+    </head>
+
+    <body class="bg-[var(--primary-bg)] text-[var(--text-primary)]">
+
+        <nav id="main-nav" class="sticky top-0 z-50 bg-[var(--secondary-bg)] border-b border-[var(--lang-button-bg)]">
+            <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14">
+                <a href="/" class="nav-brand shrink-0">Felipe Sasso</a>
+                <div class="hidden sm:flex items-center gap-6">
+                    <a href="/" class="nav-link" data-pt="Início">Home</a>
+                    <a href="/tools/" class="nav-link" data-pt="Ferramentas">Tools</a>
+                    <span class="text-sm font-medium text-[var(--accent-color)] border-b-2 border-[var(--accent-color)] pb-0.5" data-pt="Explorador de Índices SQL">SQL Index Explorer</span>
+                </div>
+                <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                    <a href="/tools/" class="sm:hidden nav-link text-sm" data-pt="Ferramentas">Tools</a>
+                    <button id="theme-toggle" class="lang-button" aria-label="Toggle dark mode" aria-pressed="false">
+                        <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+                        </svg>
+                        <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 hidden">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                        </svg>
+                    </button>
+                    <button
+                        id="lang-en"
+                        class="lang-button active"
+                        aria-pressed="true"
+                        aria-label="Switch to English"
+                    >EN</button>
+                    <button
+                        id="lang-pt"
+                        class="lang-button"
+                        aria-pressed="false"
+                        aria-label="Mudar para Português"
+                    >PT</button>
+                </div>
+            </div>
+        </nav>
+
+
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <main class="card p-6 md:p-10">
+                <p class="eyebrow mb-2" data-pt="Ferramentas">Tools</p>
+                <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-pt="Explorador de Índices SQL">SQL Index Explorer</h1>
+                <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-6 max-w-2xl" data-pt="Monte um índice com várias colunas e uma consulta, e veja quantas entradas o banco precisa ler. A ordem das colunas define o resultado.">Build an index with several columns and a query, and see how many entries the database has to read. The order of the columns decides the result.</p>
+                <div class="t-panel">
+                        <div class="t-stack"><div class="t-row" id="presets" role="group" aria-label="Example queries" data-pt-label="Consultas de exemplo"></div>
+                        <div id="filters" class="t-controls"></div></div>
+                        </div>
+                    <section class="t-section">
+                        <h2 data-pt="Seu índice">Your index</h2>
+                        <p class="t-lead" data-pt="A primeira coluna é a mais importante: as entradas são ordenadas por ela, depois pela segunda, e assim por diante, como em uma lista telefônica.">The first column matters most: entries are sorted by it, then by the second, and so on, like a phone book.</p>
+                        <div class="t-panel">
+                        <div class="t-stack"><ol id="index" class="idx-list"></ol>
+                        <div id="add" class="t-row" role="group" aria-label="Add a column" data-pt-label="Adicionar coluna"></div></div>
+                        </div>
+                    </section>
+                    <section class="t-section">
+                        <h2 data-pt="Resultado">Result</h2>
+                        <div class="t-stack"><pre id="sql" class="t-code" tabindex="0"></pre><dl class="t-stats" id="stats"></dl><p id="verdict" class="t-msg" role="status"></p><div class="t-row"><button type="button" id="suggest" class="t-btn t-btn-primary"></button><p id="suggest-same" class="t-note" hidden data-pt="Nenhuma ordem de colunas lê menos entradas nesta consulta.">No column order reads fewer entries for this query.</p></div></div>
+                    </section>
+                    <section class="t-section">
+                        <h2 data-pt="O índice inteiro, em ordem">The whole index, in order</h2>
+                        <p class="t-lead" data-pt="Cada linha vertical é um de 5.000 pedidos fictícios. A tabela mostra onde a leitura começa.">Each vertical line is one of 5,000 made-up orders. The table shows where the reading starts.</p>
+                        <div class="t-panel">
+                        <ul class="t-legend idx-legend"><li><i style="background:var(--track)"></i><span data-pt="Não lidas">Not read</span></li><li><i style="background:var(--series-1);opacity:.4"></i><span data-pt="Lidas">Read</span></li><li><i style="background:var(--series-2)"></i><span data-pt="Retornadas">Returned</span></li></ul>
+                        <div id="strip" class="idx-strip"></div>
+                        <div class="t-scroll" tabindex="0" style="margin-top:0.9rem"><table id="entries" class="t-table"></table></div>
+                        </div>
+                    </section>
+                    <section class="t-section">
+                        <h2 data-pt="Limites deste modelo">Limits of this model</h2>
+                        <p class="t-note" data-pt="Ele conta entradas de uma B-tree com igualdades primeiro e um intervalo depois. Um planejador real também considera o tamanho da tabela, as estatísticas e o acesso a disco, e pode ignorar um índice quando a consulta retorna boa parte da tabela.">It counts index entries for a B-tree with equality first and one range after it. A real planner also weighs table size, statistics and disk access, and may ignore an index when the query returns much of the table.</p><p class="t-note" data-pt="Algumas versões conseguem pular uma primeira coluna ausente que tenha poucos valores distintos (skip scan), por exemplo MySQL 8.0.13+ e PostgreSQL 18. Use EXPLAIN no seu banco para confirmar.">Some versions can skip a missing first column that has few distinct values (skip scan), for example MySQL 8.0.13+ and PostgreSQL 18. Use EXPLAIN on your own database to confirm.</p>
+                    </section>
+            </main>
+
+            <footer class="text-center py-8 text-xs sm:text-sm text-[var(--text-secondary)]">
+                <p>&copy; <span id="currentYear"></span> Felipe Coral Sasso. <span data-pt="Todos os direitos reservados.">All rights reserved.</span></p>
+            </footer>
+        </div>
+
+        <script src="/tools/shared/tool.js"></script>
+        <script src="model.js"></script>
+        <script src="app.js"></script>
+    </body>
+</html>
