@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>Token Bucket Rate Limiter Simulator - Felipe Sasso</title>
         <meta name="description" content="Configure a token bucket rate limiter — capacity, refill rate and burst size — then fire requests and watch tokens drain, refill and requests get accepted or throttled with 429s in real time." />
         <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/rate-limiter-simulator/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/rate-limiter-simulator/" />
+        <meta property="og:title" content="Token Bucket Rate Limiter Simulator - Felipe Sasso" />
+        <meta property="og:description" content="Configure a token bucket rate limiter — capacity, refill rate and burst size — then fire requests and watch tokens drain, refill and requests get accepted or throttled with 429s in real time." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
 
         <script>
             (function () {
@@ -19,9 +28,6 @@
         </script>
         <link rel="stylesheet" href="/tailwind.css" />
         <link rel="stylesheet" href="/style.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
         <style>
             .rls-eyebrow-note {
@@ -368,7 +374,7 @@
 
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <section class="card p-6 md:p-10">
-                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools · Built by me</p>
+                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools</p>
                 <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-translate-key="pageTitle">Token Bucket Rate Limiter Simulator</h1>
                 <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed rls-eyebrow-note" data-translate-key="pageIntro">
                     A rate limiter caps how many requests a client can make in a given window, protecting an API from abuse and overload. The token bucket is the algorithm behind most real-world limiters (AWS, Stripe, GitHub): a bucket holds a capped number of tokens, refills at a fixed rate, and every request spends one token — once the bucket is empty, requests get rejected with <code>429 Too Many Requests</code> until it refills. Tune capacity, refill rate and burst size below, then fire single requests or a burst and watch the bucket drain and refill in real time.
@@ -721,7 +727,7 @@
                     englishLanguageTooltip: 'Switch to English',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Tools · Built by me',
+                    eyebrow: 'Tools',
                     pageTitle: 'Token Bucket Rate Limiter Simulator',
                     pageIntro:
                         'A rate limiter caps how many requests a client can make in a given window, protecting an API from abuse and overload. The token bucket is the algorithm behind most real-world limiters (AWS, Stripe, GitHub): a bucket holds a capped number of tokens, refills at a fixed rate, and every request spends one token — once the bucket is empty, requests get rejected with <code>429 Too Many Requests</code> until it refills. Tune capacity, refill rate and burst size below, then fire single requests or a burst and watch the bucket drain and refill in real time.',
@@ -764,7 +770,7 @@
                     englishLanguageTooltip: 'Mudar para Inglês',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Ferramentas · Feito por mim',
+                    eyebrow: 'Ferramentas',
                     pageTitle: 'Simulador de Rate Limiter (Token Bucket)',
                     pageIntro:
                         'Um rate limiter limita quantas requisições um cliente pode fazer em uma janela de tempo, protegendo uma API contra abuso e sobrecarga. O token bucket é o algoritmo por trás da maioria dos limitadores usados na prática (AWS, Stripe, GitHub): um "balde" guarda um número máximo de tokens, é reabastecido a uma taxa fixa, e cada requisição gasta um token — quando o balde esvazia, as requisições passam a ser rejeitadas com <code>429 Too Many Requests</code> até o próximo reabastecimento. Ajuste capacidade, taxa de reposição e tamanho do burst abaixo, depois dispare requisições avulsas ou em burst e veja o balde esvaziar e encher em tempo real.',
@@ -820,6 +826,8 @@
 
             function switchLanguage(lang, persist = false) {
                 currentLanguage = lang;
+                document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = `${translations[lang].pageTitle} - Felipe Sasso`;
                 if (persist) localStorage.setItem('language', lang);
 
                 document.querySelectorAll('[data-translate-key]').forEach((element) => {

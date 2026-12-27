@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>Git Workflow Map - Felipe Sasso</title>
         <meta name="description" content="A visual reference for Git: how code moves from your working directory to staging, to your local repository, and to a remote like GitHub — plus a glossary and command cheatsheet for beginners." />
         <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/git-workflow/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/git-workflow/" />
+        <meta property="og:title" content="Git Workflow Map - Felipe Sasso" />
+        <meta property="og:description" content="A visual reference for Git: how code moves from your working directory to staging, to your local repository, and to a remote like GitHub — plus a glossary and command cheatsheet for beginners." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
 
         <script>
             (function () {
@@ -19,9 +28,6 @@
         </script>
         <link rel="stylesheet" href="/tailwind.css" />
         <link rel="stylesheet" href="/style.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
         <style>
             .gw-intro {
@@ -80,7 +86,7 @@
                 transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
             }
             .gw-stage:hover {
-                border-color: color-mix(in srgb, var(--brass) 55%, var(--border));
+                border-color: color-mix(in srgb, var(--accent-color) 55%, var(--border));
                 transform: translateY(-1px);
             }
             .gw-stage.is-active {
@@ -140,7 +146,7 @@
             }
             .gw-pill:hover {
                 color: var(--accent-color);
-                border-color: color-mix(in srgb, var(--brass) 55%, var(--border));
+                border-color: color-mix(in srgb, var(--accent-color) 55%, var(--border));
             }
             .gw-pill.is-active {
                 background-color: var(--accent-color);
@@ -154,7 +160,7 @@
                 margin: 1.25rem auto 0;
                 text-align: left;
                 font: inherit;
-                border: 1.5px dashed color-mix(in srgb, var(--brass) 55%, var(--border));
+                border: 1.5px dashed color-mix(in srgb, var(--accent-color) 55%, var(--border));
                 border-radius: 0.85rem;
                 background-color: color-mix(in srgb, var(--brass-soft) 45%, transparent);
                 padding: 0.85rem 1.05rem;
@@ -482,7 +488,7 @@
             }
             .gw-copy-btn:hover {
                 color: var(--accent-color);
-                border-color: color-mix(in srgb, var(--brass) 55%, var(--border));
+                border-color: color-mix(in srgb, var(--accent-color) 55%, var(--border));
             }
             .gw-copy-btn.is-copied {
                 color: var(--accent-color);
@@ -532,7 +538,7 @@
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
             <section class="card p-6 md:p-10">
-                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools · Built by me</p>
+                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools</p>
                 <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-translate-key="pageTitle">Git Workflow Map</h1>
                 <p class="gw-intro" data-translate-key="pageIntro">
                     Git can feel like four separate copies of your project that you keep nudging code between: the files on your disk, a "draft" of your next save, your local history, and a copy on GitHub. This map shows those four places and the commands that move code between them. Click any box or pill below to see what it does.
@@ -706,7 +712,7 @@
                     englishLanguageTooltip: 'Switch to English',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Tools · Built by me',
+                    eyebrow: 'Tools',
                     pageTitle: 'Git Workflow Map',
                     pageIntro:
                         'Git can feel like four separate copies of your project that you keep nudging code between: the files on your disk, a "draft" of your next save, your local history, and a copy on GitHub. This map shows those four places and the commands that move code between them. Click any box or pill below to see what it does.',
@@ -749,12 +755,12 @@
                 pt: {
                     navHome: 'Início',
                     navTools: 'Ferramentas',
-                    toolTitle: 'Mapa do Fluxo do Git',
+                    toolTitle: 'Mapa do Fluxo de Trabalho do Git',
                     englishLanguageTooltip: 'Mudar para Inglês',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Ferramentas · Feito por mim',
-                    pageTitle: 'Mapa do Fluxo do Git',
+                    eyebrow: 'Ferramentas',
+                    pageTitle: 'Mapa do Fluxo de Trabalho do Git',
                     pageIntro:
                         'O Git pode parecer quatro cópias separadas do seu projeto entre as quais você fica empurrando código: os arquivos no seu disco, um "rascunho" do seu próximo save, o seu histórico local e uma cópia no GitHub. Este mapa mostra esses quatro lugares e os comandos que movem código entre eles. Clique em qualquer caixa ou pílula abaixo para ver o que ela faz.',
 
@@ -813,6 +819,8 @@
 
             function switchLanguage(lang, persist = false) {
                 currentLanguage = lang;
+                document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = `${translations[lang].pageTitle} - Felipe Sasso`;
                 if (persist) localStorage.setItem('language', lang);
 
                 document.querySelectorAll('[data-translate-key]').forEach((element) => {

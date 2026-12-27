@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>Go Concurrency - Felipe Sasso</title>
         <meta name="description" content="A quick-reference for Go concurrency — goroutines, channels, select, WaitGroups, worker pools, pipelines and context — with plain-English explanations, runnable code samples and live animations." />
         <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/go-concurrency/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/go-concurrency/" />
+        <meta property="og:title" content="Go Concurrency - Felipe Sasso" />
+        <meta property="og:description" content="A quick-reference for Go concurrency — goroutines, channels, select, WaitGroups, worker pools, pipelines and context — with plain-English explanations, runnable code samples and live animations." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
 
         <script>
             (function () {
@@ -19,9 +28,6 @@
         </script>
         <link rel="stylesheet" href="/tailwind.css" />
         <link rel="stylesheet" href="/style.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
         <style>
             /* ── Category filter chips ── */
@@ -379,7 +385,7 @@
 
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <section class="card p-6 md:p-10">
-                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools · Built by me</p>
+                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools</p>
                 <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-translate-key="pageTitle">Go Concurrency</h1>
                 <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-6 max-w-2xl" data-translate-key="pageIntro">
                     A quick-reference for goroutines and channels — what each building block does, when to reach for it, a runnable code sample, and a live animation showing how the values actually move. Use the index to jump straight to a topic, or filter by category.
@@ -449,7 +455,7 @@
                     englishLanguageTooltip: 'Switch to English',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Tools · Built by me',
+                    eyebrow: 'Tools',
                     pageTitle: 'Go Concurrency',
                     pageIntro:
                         'A quick-reference for goroutines and channels — what each building block does, when to reach for it, a runnable code sample, and a live animation showing how the values actually move. Use the index to jump straight to a topic, or filter by category.',
@@ -466,7 +472,7 @@
                     englishLanguageTooltip: 'Mudar para Inglês',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Ferramentas · Feito por mim',
+                    eyebrow: 'Ferramentas',
                     pageTitle: 'Concorrência em Go',
                     pageIntro:
                         'Uma referência rápida para goroutines e channels — o que cada bloco básico faz, quando usá-lo, um exemplo de código executável, e uma animação ao vivo mostrando como os valores realmente se movem. Use o índice para ir direto a um tópico, ou filtre por categoria.',
@@ -496,6 +502,8 @@
 
             function switchLanguage(lang, persist = false) {
                 currentLanguage = lang;
+                document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = `${translations[lang].pageTitle} - Felipe Sasso`;
                 if (persist) localStorage.setItem('language', lang);
 
                 document.querySelectorAll('[data-translate-key]').forEach((element) => {

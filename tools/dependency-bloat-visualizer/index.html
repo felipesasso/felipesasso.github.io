@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>Dependency Bloat Visualizer - Felipe Sasso</title>
         <meta name="description" content="Drop a package-lock.json, yarn.lock or bundler stats file and explore an interactive, zoomable treemap of your dependency tree — with duplicate-package detection." />
         <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/dependency-bloat-visualizer/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/dependency-bloat-visualizer/" />
+        <meta property="og:title" content="Dependency Bloat Visualizer - Felipe Sasso" />
+        <meta property="og:description" content="Drop a package-lock.json, yarn.lock or bundler stats file and explore an interactive, zoomable treemap of your dependency tree — with duplicate-package detection." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
 
         <script>
             (function () {
@@ -19,9 +28,6 @@
         </script>
         <link rel="stylesheet" href="/tailwind.css" />
         <link rel="stylesheet" href="/style.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
         <style>
             .is-hidden { display: none !important; }
@@ -68,7 +74,7 @@
             }
             .bloat-btn:hover:not(:disabled) {
                 color: var(--accent-color);
-                border-color: color-mix(in srgb, var(--brass) 55%, var(--border));
+                border-color: color-mix(in srgb, var(--accent-color) 55%, var(--border));
                 transform: translateY(-1px);
             }
             .bloat-btn:disabled { opacity: 0.4; cursor: default; }
@@ -173,7 +179,7 @@
             .tm-rect.tm-hl { stroke: #C0604F; stroke-width: 2; }
             .tm-rect.tm-dim { opacity: 0.45; }
             .tm-label {
-                font-family: 'Inter', sans-serif;
+                font-family: var(--font-body);
                 font-size: 11px;
                 font-weight: 600;
                 fill: var(--text-primary);
@@ -358,7 +364,7 @@
 
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <section class="card p-6 md:p-10">
-                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools · Built by me</p>
+                <p class="eyebrow mb-2" data-translate-key="eyebrow">Tools</p>
                 <h1 class="section-heading text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mb-3" data-translate-key="pageTitle">Dependency Bloat Visualizer</h1>
                 <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-6 max-w-2xl" data-translate-key="pageIntro">
                     "Why is my app 5&nbsp;MB?" The answer usually hides deep in nested dependencies. Drop a lockfile or bundler stats file below and explore your whole dependency tree as a zoomable treemap — and let the anomaly detector flag libraries that got bundled more than once.
@@ -475,7 +481,7 @@
                     englishLanguageTooltip: 'Switch to English',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Tools · Built by me',
+                    eyebrow: 'Tools',
                     pageTitle: 'Dependency Bloat Visualizer',
                     pageIntro:
                         '"Why is my app 5 MB?" The answer usually hides deep in nested dependencies. Drop a lockfile or bundler stats file below and explore your whole dependency tree as a zoomable treemap — and let the anomaly detector flag libraries that got bundled more than once.',
@@ -511,7 +517,7 @@
                     englishLanguageTooltip: 'Mudar para Inglês',
                     portugueseLanguageTooltip: 'Mudar para Português',
 
-                    eyebrow: 'Ferramentas · Feito por mim',
+                    eyebrow: 'Ferramentas',
                     pageTitle: 'Visualizador de Inchaço de Dependências',
                     pageIntro:
                         '"Por que meu app tem 5 MB?" A resposta geralmente está escondida nas profundezas das dependências aninhadas. Solte um lockfile ou arquivo de stats do bundler abaixo e explore toda a sua árvore de dependências como um treemap com zoom — e deixe o detector de anomalias apontar bibliotecas que foram empacotadas mais de uma vez.',
@@ -560,6 +566,8 @@
 
             function switchLanguage(lang, persist = false) {
                 currentLanguage = lang;
+                document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = `${translations[lang].pageTitle} - Felipe Sasso`;
                 if (persist) localStorage.setItem('language', lang);
 
                 document.querySelectorAll('[data-translate-key]').forEach((element) => {

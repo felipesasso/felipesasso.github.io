@@ -222,7 +222,7 @@
         head.appendChild(del);
 
         // drag on header
-        head.addEventListener('mousedown', function (e) {
+        head.addEventListener('pointerdown', function (e) {
             if (e.button !== 0 || e.target === del) return;
             e.preventDefault();
             var wrap = document.getElementById('rdb-canvas-wrap');
@@ -498,7 +498,7 @@
     }
 
     // ── drag ─────────────────────────────────────────────────────────────────
-    document.addEventListener('mousemove', function (e) {
+    document.addEventListener('pointermove', function (e) {
         if (!S.dragging) return;
         var wrap = document.getElementById('rdb-canvas-wrap');
         var wr = wrap.getBoundingClientRect();
@@ -516,7 +516,8 @@
         renderLines();
     });
 
-    document.addEventListener('mouseup', function () { S.dragging = null; });
+    document.addEventListener('pointerup', function () { S.dragging = null; });
+    document.addEventListener('pointercancel', function () { S.dragging = null; });
 
     // ── SQL generation ────────────────────────────────────────────────────────
     function escIdent(name) {

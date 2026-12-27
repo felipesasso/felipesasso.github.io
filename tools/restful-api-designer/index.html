@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>RESTful API Designer - Felipe Sasso</title>
         <meta name="description" content="Design RESTful APIs visually — define resources, HTTP methods, parameters, request bodies and responses, then export a ready-to-use OpenAPI 3.0 specification." />
         <meta name="author" content="Felipe Coral Sasso" />
+        <link rel="canonical" href="https://felipesasso.github.io/tools/restful-api-designer/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://felipesasso.github.io/tools/restful-api-designer/" />
+        <meta property="og:title" content="RESTful API Designer - Felipe Sasso" />
+        <meta property="og:description" content="Design RESTful APIs visually — define resources, HTTP methods, parameters, request bodies and responses, then export a ready-to-use OpenAPI 3.0 specification." />
+        <meta property="og:image" content="https://felipesasso.github.io/assets/headshot.jpeg" />
+        <meta name="twitter:card" content="summary" />
 
         <script>
             (function () {
@@ -19,9 +28,6 @@
         </script>
         <link rel="stylesheet" href="/tailwind.css" />
         <link rel="stylesheet" href="/style.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
         <style>
             /* ── layout ──────────────────────────────────────────────────────── */
@@ -265,13 +271,13 @@
             .api-btn-primary {
                 background: var(--accent-color);
                 border-color: var(--accent-color);
-                color: #fff;
+                color: var(--lang-button-active-text);
                 font-weight: 600;
             }
             .api-btn-primary:hover {
                 background: color-mix(in srgb, var(--accent-color) 82%, black);
                 border-color: color-mix(in srgb, var(--accent-color) 82%, black);
-                color: #fff;
+                color: var(--lang-button-active-text);
             }
             .api-btn-danger:hover {
                 background: color-mix(in srgb, #ef4444 10%, var(--secondary-bg));
@@ -822,6 +828,8 @@
 
             function switchLanguage(lang, persist = false) {
                 currentLanguage = lang;
+                document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+                document.title = `${translations[lang].pageTitle} - Felipe Sasso`;
                 if (persist) localStorage.setItem('language', lang);
 
                 document.querySelectorAll('[data-translate-key]').forEach((element) => {
