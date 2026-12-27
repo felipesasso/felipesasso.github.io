@@ -94,14 +94,14 @@ if __name__ == "__main__":
         howItWorks: [
             'A running thread is asked to give up the GIL about every 5 ms (sys.getswitchinterval()).',
             'Blocking I/O and time.sleep release it. So do some C extensions during long calculations, such as many NumPy operations.',
-            'There is also a free-threaded build, without the GIL: experimental in Python 3.13 (PEP 703) and officially supported, but still optional, in 3.14 (PEP 779).',
-            'On that build, threads can run Python code on several cores at once. Single-threaded code runs somewhat slower.',
+            'There is also a free-threaded build, without the GIL: experimental in Python 3.13 (PEP 703) and officially supported since 3.14 (PEP 779). It is still optional in 3.15: the standard build keeps the GIL.',
+            'On that build, threads can run Python code on several cores at once. Single-threaded code runs a little slower: on average from about 1% (macOS on ARM) to 8% (Linux on x86-64), according to the Python 3.15 documentation.',
         ],
         howItWorks_pt: [
             'A thread em execução recebe um pedido para soltar o GIL a cada 5 ms, aproximadamente (sys.getswitchinterval()).',
             'I/O bloqueante e time.sleep liberam a trava. Algumas extensões em C também, durante cálculos longos, como muitas operações do NumPy.',
-            'Existe também uma versão sem GIL (free-threaded): experimental no Python 3.13 (PEP 703) e oficialmente suportada, mas ainda opcional, no 3.14 (PEP 779).',
-            'Nessa versão, threads podem executar código Python em vários núcleos ao mesmo tempo. Código com uma só thread roda um pouco mais devagar.',
+            'Existe também uma versão sem GIL (free-threaded): experimental no Python 3.13 (PEP 703) e oficialmente suportada desde o 3.14 (PEP 779). Ela continua opcional no 3.15: a versão padrão mantém o GIL.',
+            'Nessa versão, threads podem executar código Python em vários núcleos ao mesmo tempo. Código com uma só thread roda um pouco mais devagar: em média de cerca de 1% (macOS em ARM) a 8% (Linux em x86-64), segundo a documentação do Python 3.15.',
         ],
         samples: [
             {
